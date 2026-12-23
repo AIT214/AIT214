@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Topic 4 Exercises — Sentiment Analysis and Aspect-Based Sentiment</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+       margin: 0; background: #F7F9FC; color: #1A1A1A; line-height: 1.6; }
+.container { max-width: 980px; margin: 24px auto 48px; background: white;
+             padding: 32px 48px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-radius: 8px; }
+.brand { color: #888; font-size: 0.85em; letter-spacing: 0.05em; text-transform: uppercase; }
+h1 { color: #1F4E79; font-size: 1.9em; border-bottom: 3px solid #1F4E79;
+     padding-bottom: 10px; margin: 6px 0 8px; }
+.subtitle { color: #555; font-style: italic; margin-bottom: 24px; }
+h2 { color: #1F4E79; font-size: 1.35em; margin-top: 40px;
+     border-bottom: 1px solid #D0D8E0; padding-bottom: 4px; }
+h3 { color: #333; font-size: 1.12em; margin-top: 24px; }
+h4 { color: #555; font-size: 1.0em; margin-top: 18px; }
+p { margin: 12px 0; } ul, ol { margin: 12px 0; padding-left: 26px; } li { margin: 6px 0; }
+code { font-family: "SF Mono", Consolas, Monaco, monospace; background: #F2F4F7;
+       padding: 2px 6px; border-radius: 3px; font-size: 0.92em; }
+pre { background: #F2F4F7; padding: 14px 18px; border-radius: 6px; overflow-x: auto;
+      border-left: 4px solid #1F4E79;
+      font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em; }
+.callout { background: #EAF1F8; border-left: 4px solid #1F4E79;
+           padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+.callout strong { color: #1F4E79; }
+.warn { background: #FFF8E1; border-left: 4px solid #F9A825; padding: 12px 16px;
+        margin: 14px 0; border-radius: 4px; font-size: 0.93em; }
+.demo { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+        padding: 22px; margin: 22px 0; }
+.demo h3 { margin-top: 0; color: #1F4E79; }
+.controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; font-size: 0.88em; }
+.control label { color: #555; }
+.control input[type="range"] { width: 180px; }
+.control input[type="number"] { width: 80px; padding: 4px 8px;
+            border: 1px solid #CFD7DF; border-radius: 4px; font-family: inherit; }
+.control select { padding: 5px 8px; border: 1px solid #CFD7DF; border-radius: 4px;
+                  font-family: inherit; }
+.readout { background: white; border: 1px solid #E0E5EB; padding: 10px 14px;
+           border-radius: 6px; font-family: "SF Mono", Consolas, monospace;
+           font-size: 0.88em; min-width: 220px; }
+button { background: #1F4E79; color: white; border: 0; padding: 8px 16px;
+         border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.93em; }
+button:hover { background: #2D5C8C; }
+button.secondary { background: #E0E5EB; color: #1A1A1A; }
+button.secondary:hover { background: #CFD7DF; }
+canvas { background: white; border: 1px solid #E0E5EB; border-radius: 4px; display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+      background: #F2F4F7; padding: 4px 8px; border-radius: 4px; }
+.eq-block { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+            background: #F2F4F7; padding: 14px 18px; border-radius: 6px;
+            text-align: center; margin: 14px 0; display: block; }
+.nav { display: flex; justify-content: space-between; margin-top: 40px;
+       padding-top: 16px; border-top: 1px solid #E0E5EB; font-size: 0.9em; color: #555; }
+.nav a { color: #1F4E79; text-decoration: none; } .nav a:hover { text-decoration: underline; }
+.toc { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+       padding: 16px 22px; margin-bottom: 28px; font-size: 0.92em; }
+.toc h3 { margin: 0 0 8px; color: #1F4E79; font-size: 1.0em; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; }
+.toc a { color: #1F4E79; text-decoration: none; } .toc a:hover { text-decoration: underline; }
+.tag { display: inline-block; padding: 2px 8px; background: #E0E5EB;
+       border-radius: 12px; font-size: 0.75em; color: #555;
+       text-transform: uppercase; letter-spacing: 0.04em; margin-left: 8px; }
+.tag.interactive { background: #E1F0EA; color: #1B5E20; }
+.tag.code { background: #F2F4F7; color: #555; }
+.tag.math { background: #FCE8EE; color: #6E1414; }
+table.cmp { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 0.92em; }
+table.cmp th, table.cmp td { border: 1px solid #E0E5EB; padding: 8px 12px; text-align: left; }
+table.cmp th { background: #F2F4F7; color: #1F4E79; }
+.archetype { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+.arc-card { border: 1px solid #D0D8E0; border-radius: 8px; padding: 14px;
+            background: white; font-size: 0.9em; }
+.arc-card .name { color: #1F4E79; font-weight: 600; }
+.arc-card .role { color: #555; margin-top: 6px; }
+textarea { width: 100%; padding: 10px 12px; border: 1px solid #CFD7DF; border-radius: 6px;
+           font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em;
+           line-height: 1.5; resize: vertical; }
+.chk { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0; font-size: 0.9em; color: #333; }
+.chk label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+details { background: #F4F8FB; border: 1px solid #D5E2EC; border-radius: 8px;
+          padding: 10px 16px; margin: 16px 0; }
+details[open] { background: #FAFCFE; }
+details summary { cursor: pointer; color: #1F4E79; font-weight: 600; font-size: 0.95em;
+                  outline: none; }
+details summary:hover { text-decoration: underline; }
+details > *:not(summary) { font-size: 0.96em; }
+.qtype { color: #888; font-size: 0.8em; text-transform: uppercase;
+         letter-spacing: 0.05em; margin: -6px 0 10px; }
+.cellin { width: 74px; padding: 4px 8px; border: 1px solid #CFD7DF;
+          border-radius: 4px; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand">Exercises · ~ 90 min</div>
+<h1>Topic 4 — Sentiment Analysis and Aspect-Based Sentiment</h1>
+<p class="subtitle">Fourteen problems, increasing in difficulty: hand computation, prediction-then-check against live widgets, short code-writing tasks with stated expected output, and open questions that ask you to turn a measured failure into a written use limitation.</p>
+
+<div class="callout">
+  <strong>How to use these.</strong> Problems 1, 2, 5, 6, and 7 are pure arithmetic and should be done on paper; the widgets exist so you can check yourself, not so you can skip the work. Problems 8 to 10 ask for code with a stated expected output, so you can verify by running it. Problems 11 to 14 have no single right answer, but they do have wrong ones.
+</div>
+
+<div class="toc">
+  <h3>The problems</h3>
+  <ol>
+    <li><a href="#e1">Precision, recall, F1 by hand</a></li>
+    <li><a href="#e2">Lexicon score with negation and an intensifier</a></li>
+    <li><a href="#e3">Contrast: predict, then check</a></li>
+    <li><a href="#e4">Build a bag-of-words collision</a></li>
+    <li><a href="#e5">Metrics at two thresholds</a></li>
+    <li><a href="#e6">AUC by counting pairs</a></li>
+    <li><a href="#e7">Expected calibration error by hand</a></li>
+    <li><a href="#e8">Code: sliced evaluation report</a></li>
+    <li><a href="#e9">Code: negation-aware lexicon scorer</a></li>
+    <li><a href="#e10">Code: aspect attribution</a></li>
+    <li><a href="#e11">Use limitation from a slice failure</a></li>
+    <li><a href="#e12">Use limitation from a calibration failure</a></li>
+    <li><a href="#e13">Defending an aspect inventory</a></li>
+    <li><a href="#e14">Sarcasm: diagnosis, fix, trade-off</a></li>
+  </ol>
+</div>
+
+<!-- ===================== E1 ===================== -->
+<h2 id="e1">1 · Precision, recall, F1 by hand <span class="tag math">math</span></h2>
+<p class="qtype">By-hand computation</p>
+<p>A sentiment classifier is evaluated on 200 held-out reviews. You are detecting <strong>negative</strong> reviews, so "negative" is the positive class. At the shipped threshold the model produces this confusion matrix:</p>
+<pre>                 predicted NEG    predicted POS
+actually NEG          30               20
+actually POS          10              140</pre>
+<p>Compute precision, recall, F1, and accuracy. Then answer: which single number would you put in a status report, and which one would you put in the model card?</p>
+
+<!-- ===================== E2 ===================== -->
+<h2 id="e2">2 · Lexicon score with negation and an intensifier <span class="tag math">math</span><span class="tag interactive">interactive</span></h2>
+<p class="qtype">By-hand computation, then check</p>
+<p>Use the scoring rules from the notes: base polarities <code>good = +2</code>, intensifier <code>very = ×1.5</code> when it appears in the two tokens before the polarity word, negation <code>×(−0.75)</code> when a negator appears in the three tokens before it. Intensifiers are applied first, then negation.</p>
+<p>Compute the total score of:</p>
+<pre>"The service was not very good."</pre>
+<p>Then predict what happens to the score if you switch the negation rule off, and check both with the widget.</p>
+
+<div class="demo">
+  <h3>Widget · Lexicon scorer</h3>
+  <textarea id="lx-text" rows="2">The service was not very good.</textarea>
+  <div class="chk">
+    <label><input type="checkbox" id="lx-neg" checked> negation window (±3)</label>
+    <label><input type="checkbox" id="lx-int" checked> intensifiers</label>
+    <label><input type="checkbox" id="lx-con"> contrast reweighting</label>
+  </div>
+  <div class="controls" style="margin-top:0;">
+    <button class="secondary" data-lx="The service was not very good.">problem 2</button>
+    <button class="secondary" data-lx="The food was great but the service ruined it.">problem 3</button>
+    <button class="secondary" data-lx="This is not, by any stretch, a bad phone.">long-distance negation</button>
+  </div>
+  <div class="readout" id="lx-readout" style="min-width:100%;"></div>
+  <pre id="lx-detail" style="margin-top:10px;"></pre>
+</div>
+
+<!-- ===================== E3 ===================== -->
+<h2 id="e3">3 · Contrast: predict, then check <span class="tag interactive">interactive</span></h2>
+<p class="qtype">Prediction-then-check</p>
+<p>Consider the sentence:</p>
+<pre>"The food was great but the service ruined it."</pre>
+<p><strong>Before touching the widget</strong>, write down three numbers: (a) the raw sum with every rule switched off, (b) the score with negation and intensifiers on but contrast off, (c) the score with contrast on, given the rule "polarity words before the marker are multiplied by 0.4, words after it by 1.6". Base polarities: <code>great = +3</code>, <code>ruined = −3</code>. Then check with the widget above and explain, in one sentence, why answer (b) is the dangerous one.</p>
+
+<!-- ===================== E4 ===================== -->
+<h2 id="e4">4 · Build a bag-of-words collision <span class="tag interactive">interactive</span></h2>
+<p class="qtype">Construction, then check</p>
+<p>Write two sentences that (i) have <strong>identical unigram count vectors</strong> and (ii) a competent human reader would label with <strong>opposite</strong> overall sentiment. Do not reuse the food/service pair from the notes. Check your pair with the widget: the L1 distance must read exactly 0.</p>
+<p>Then answer: does adding bigrams to the representation fix <em>your</em> pair? Does it fix the general problem?</p>
+
+<div class="demo">
+  <h3>Widget · Bag-of-words collision checker</h3>
+  <textarea id="bw-a" rows="2">the screen is gorgeous but the battery is terrible</textarea>
+  <textarea id="bw-b" rows="2" style="margin-top:8px;">the battery is terrible but the screen is gorgeous</textarea>
+  <canvas id="bw-canvas" width="780" height="230" style="margin-top:12px;"></canvas>
+  <div class="readout" id="bw-readout" style="margin-top:12px; min-width:100%;"></div>
+</div>
+
+<!-- ===================== E5 ===================== -->
+<h2 id="e5">5 · Metrics at two thresholds <span class="tag math">math</span><span class="tag interactive">interactive</span></h2>
+<p class="qtype">By-hand computation, then check</p>
+<p>Eight held-out documents, each with the model's score for the positive class and its true label:</p>
+<pre>score   0.95  0.88  0.72  0.65  0.58  0.44  0.31  0.12
+label     P     P     N     P     N     P     N     N</pre>
+<p>Predict positive when <code>score ≥ t</code>. Compute TP, FP, FN, TN, precision, recall, and F1 at <code>t = 0.60</code> and at <code>t = 0.40</code>. State in one sentence what moving the threshold from 0.60 to 0.40 bought and what it cost.</p>
+
+<div class="demo">
+  <h3>Widget · Threshold explorer over these eight documents</h3>
+  <div class="controls">
+    <div class="control"><label for="th-t">threshold t</label>
+      <input type="range" id="th-t" min="0.05" max="1.00" step="0.01" value="0.60"></div>
+    <div class="readout" id="th-readout"></div>
+  </div>
+  <canvas id="th-canvas" width="780" height="180"></canvas>
+  <pre id="th-detail" style="margin-top:10px;"></pre>
+</div>
+
+<!-- ===================== E6 ===================== -->
+<h2 id="e6">6 · AUC by counting pairs <span class="tag math">math</span></h2>
+<p class="qtype">By-hand computation</p>
+<p>Using the same eight documents from problem 5, compute the AUC directly from its definition: <em>the probability that a randomly chosen positive scores higher than a randomly chosen negative</em>. Count the pairs; do not integrate anything. Then explain why the AUC does not change if you apply the transformation <code>s' = s²</code> to every score.</p>
+
+<!-- ===================== E7 ===================== -->
+<h2 id="e7">7 · Expected calibration error by hand <span class="tag math">math</span><span class="tag interactive">interactive</span></h2>
+<p class="qtype">By-hand computation, then check</p>
+<p>A model's 100 test predictions fall into three confidence bins:</p>
+<table class="cmp" style="width:auto;">
+  <tr><th>bin</th><th>n</th><th>mean confidence</th><th>observed accuracy</th></tr>
+  <tr><td>high</td><td>20</td><td>0.95</td><td>0.70</td></tr>
+  <tr><td>mid</td><td>30</td><td>0.75</td><td>0.60</td></tr>
+  <tr><td>low</td><td>50</td><td>0.55</td><td>0.52</td></tr>
+</table>
+<p>Compute the expected calibration error. Then state what this model is doing wrong in one sentence, and name the cheapest fix.</p>
+
+<div class="demo">
+  <h3>Widget · ECE calculator</h3>
+  <table class="cmp" style="width:auto;">
+    <tr><th>bin</th><th>n</th><th>mean confidence</th><th>observed accuracy</th></tr>
+    <tr><td>high</td>
+      <td><input class="cellin" type="number" id="ec-n0" value="20" min="0"></td>
+      <td><input class="cellin" type="number" id="ec-c0" value="0.95" step="0.01"></td>
+      <td><input class="cellin" type="number" id="ec-a0" value="0.70" step="0.01"></td></tr>
+    <tr><td>mid</td>
+      <td><input class="cellin" type="number" id="ec-n1" value="30" min="0"></td>
+      <td><input class="cellin" type="number" id="ec-c1" value="0.75" step="0.01"></td>
+      <td><input class="cellin" type="number" id="ec-a1" value="0.60" step="0.01"></td></tr>
+    <tr><td>low</td>
+      <td><input class="cellin" type="number" id="ec-n2" value="50" min="0"></td>
+      <td><input class="cellin" type="number" id="ec-c2" value="0.55" step="0.01"></td>
+      <td><input class="cellin" type="number" id="ec-a2" value="0.52" step="0.01"></td></tr>
+  </table>
+  <canvas id="ec-canvas" width="360" height="330"></canvas>
+  <pre id="ec-out" style="margin-top:10px;"></pre>
+</div>
+
+<!-- ===================== E8 ===================== -->
+<h2 id="e8">8 · Code: sliced evaluation report <span class="tag code">code</span><span class="tag interactive">interactive</span></h2>
+<p class="qtype">Code writing with stated expected output</p>
+<p>Write a function <code>slice_report(y_true, y_pred, groups)</code> that returns a dict mapping each group name to <code>{"n": &lt;count&gt;, "acc": &lt;accuracy&gt;}</code>, plus a key <code>"OVERALL"</code> with the same two fields over all examples. For this input:</p>
+<pre>y_true = [1, 1, 0, 0, 1, 0, 1, 0]
+y_pred = [1, 1, 0, 0, 0, 1, 1, 0]
+groups = ["A","A","A","A","B","B","B","B"]</pre>
+<p>your function must produce exactly:</p>
+<pre>{'A': {'n': 4, 'acc': 1.0},
+ 'B': {'n': 4, 'acc': 0.5},
+ 'OVERALL': {'n': 8, 'acc': 0.75}}</pre>
+<p>Then use the widget to answer: if slice B were only 2% of the evaluation set instead of 50%, what would the overall accuracy be, and would you notice the failure?</p>
+
+<div class="demo">
+  <h3>Widget · Slice arithmetic</h3>
+  <div class="controls">
+    <div class="control"><label>slice A: n</label><input type="number" id="sr-na" value="4" min="1"></div>
+    <div class="control"><label>slice A: correct</label><input type="number" id="sr-ca" value="4" min="0"></div>
+    <div class="control"><label>slice B: n</label><input type="number" id="sr-nb" value="4" min="1"></div>
+    <div class="control"><label>slice B: correct</label><input type="number" id="sr-cb" value="2" min="0"></div>
+  </div>
+  <pre id="sr-out"></pre>
+</div>
+
+<!-- ===================== E9 ===================== -->
+<h2 id="e9">9 · Code: negation-aware lexicon scorer <span class="tag code">code</span></h2>
+<p class="qtype">Code writing with stated expected output</p>
+<p>Implement <code>score(text)</code> with this specification:</p>
+<ul>
+  <li>Lowercase the text, strip punctuation, split on whitespace.</li>
+  <li>Lexicon: <code>{"fast": 2, "good": 2, "slow": -2, "bad": -2}</code>.</li>
+  <li>Negators: <code>{"not", "never", "no"}</code>. If a negator occurs within the three tokens before a polarity word, multiply that word's contribution by <code>-0.75</code> (apply at most one negator, the nearest).</li>
+  <li>Return the sum of contributions as a float.</li>
+</ul>
+<p>Expected output:</p>
+<pre>score("The delivery was fast.")            ->  2.0
+score("The delivery was not fast.")        -> -1.5
+score("The delivery was not fast and the support was bad.")  -> -3.5
+score("Nothing here is in the lexicon.")   ->  0.0</pre>
+
+<!-- ===================== E10 ===================== -->
+<h2 id="e10">10 · Code: aspect attribution <span class="tag code">code</span></h2>
+<p class="qtype">Code writing with stated expected output</p>
+<p>Implement <code>aspect_scores(text)</code> that segments a review into clauses, assigns each clause to every aspect whose terms it mentions, and returns a dict of aspect to summed clause score.</p>
+<ul>
+  <li>Segment on <code>. , ; ! ?</code> and on the words <code>but</code>, <code>however</code>, <code>though</code>.</li>
+  <li>Aspect dictionary: <code>{"display": ["screen", "display"], "battery": ["battery", "charge"], "price": ["price", "cost"]}</code>.</li>
+  <li>Clause polarity: sum of <code>{"gorgeous": 3, "terrible": -3, "reasonable": 2}</code> over the clause's tokens.</li>
+  <li>Aspects with no mention must be absent from the returned dict — <strong>not</strong> present with value 0.</li>
+</ul>
+<p>Expected output:</p>
+<pre>aspect_scores("The screen is gorgeous but the battery is terrible.")
+  ->  {'display': 3.0, 'battery': -3.0}
+
+aspect_scores("The price is reasonable.")
+  ->  {'price': 2.0}
+
+aspect_scores("It arrived on Tuesday.")
+  ->  {}</pre>
+<p>Then answer in one or two sentences: why does the specification insist that an unmentioned aspect be absent rather than zero?</p>
+
+<!-- ===================== E11 ===================== -->
+<h2 id="e11">11 · Use limitation from a slice failure <span class="tag math">math</span></h2>
+<p class="qtype">Explain why — measured failure to written limitation</p>
+<p>You run a sliced evaluation of a deployed review classifier and get this table:</p>
+<pre>slice                          n       accuracy    macro-F1
+  reviews  &lt; 20 tokens       3,140       0.913        0.905
+  reviews  &gt;= 20 tokens      6,860       0.926        0.921
+  contains a negator         1,470       0.781        0.762
+  no negator                 8,530       0.945        0.939
+  OVERALL                   10,000       0.922        0.916</pre>
+<p>(a) Name the mechanism behind the negator gap. (b) Write a use limitation that follows from it — a rule specific enough that an engineer could implement it and an auditor could check it. (c) State one thing this table does <em>not</em> tell you that you would need before you could call the audit complete.</p>
+
+<!-- ===================== E12 ===================== -->
+<h2 id="e12">12 · Use limitation from a calibration failure <span class="tag math">math</span></h2>
+<p class="qtype">Explain why — measured failure to written limitation</p>
+<p>A team reports these numbers for their fine-tuned sentiment model on a held-out split:</p>
+<pre>accuracy 0.906    macro-F1 0.899    ROC-AUC 0.961    ECE 0.147
+predictions with confidence >= 0.95:  38% of the test set
+observed accuracy within that group:  0.84</pre>
+<p>The product routes any prediction with confidence ≥ 0.95 straight into an automated action with no human in the loop. (a) Explain precisely why the excellent AUC is not evidence that this routing rule is safe. (b) Write the use limitation. (c) The team proposes "raise the confidence bar to 0.99". Say whether that fixes it and why.</p>
+
+<!-- ===================== E13 ===================== -->
+<h2 id="e13">13 · Defending an aspect inventory <span class="tag math">math</span></h2>
+<p class="qtype">Explain why — modelling decision</p>
+<p>Your team ships an aspect-based sentiment service for a food-delivery product with the inventory <code>{food_quality, delivery_speed, price, app_experience}</code>. Six months later, support is drowning in complaints about couriers entering buildings when nobody is home, and none of it appears anywhere in the aspect dashboards.</p>
+<p>(a) Explain, mechanically, why the dashboard shows nothing. (b) Name two decisions in the original inventory design that produced this outcome. (c) Describe the process change that would have caught it, and state the cost of that change.</p>
+
+<!-- ===================== E14 ===================== -->
+<h2 id="e14">14 · Sarcasm: diagnosis, fix, trade-off <span class="tag math">math</span></h2>
+<p class="qtype">Open — design reasoning</p>
+<p>Pick a domain you could plausibly build for (product reviews, support tickets, app-store feedback, internal survey text). Then:</p>
+<ol>
+  <li>Give one realistic sarcastic or context-dependent example from that domain.</li>
+  <li>Explain why a fine-tuned transformer classifier — not just a lexicon — is likely to misclassify it.</li>
+  <li>Propose one specific improvement.</li>
+  <li>State one concrete trade-off your improvement introduces.</li>
+  <li>State the use limitation you would keep in place <em>even after</em> the improvement ships.</li>
+</ol>
+
+<div class="nav">
+  <a href="Lecture_Notes_Topic_4_Sentiment_Analysis.html">← Topic 4 lecture notes</a>
+  <a href="#e1">↑ Back to problem 1</a>
+</div>
+
+</div>
+
+<script>
+/* ---------------- shared scoring machinery (same rules as the lecture notes) ---------------- */
+var LEX = {
+  great:3, excellent:3, amazing:3, superb:3, love:3, loved:3, delicious:3, perfect:3,
+  wonderful:3, fantastic:3, gorgeous:3, brilliant:3,
+  good:2, nice:2, fresh:2, friendly:2, helpful:2, clean:2, fast:2, tasty:2, generous:2,
+  recommend:2, enjoyed:2, worth:2, comfortable:2, reliable:2, smooth:2, reasonable:2,
+  solid:1, decent:1, fine:1, okay:1, ok:1, adequate:1, acceptable:1,
+  terrible:-3, awful:-3, horrible:-3, disgusting:-3, hate:-3, hated:-3, worst:-3,
+  ruined:-3, rude:-3, useless:-3, garbage:-3,
+  bad:-2, slow:-2, cold:-2, dirty:-2, overpriced:-2, stale:-2, bland:-2, broken:-2,
+  disappointing:-2, disappointed:-2, unreliable:-2, clumsy:-2,
+  mediocre:-1, meh:-1, pricey:-1, cramped:-1, noisy:-1, dull:-1
+};
+var NEGATORS = new Set(["not","never","no","nothing","without","cannot","nor","neither",
+  "hardly","barely","isn't","wasn't","aren't","weren't","didn't","don't","doesn't",
+  "can't","won't","wouldn't","couldn't"]);
+var INTENS = { very:1.5, extremely:1.8, incredibly:1.8, really:1.4, absolutely:1.7,
+  totally:1.5, so:1.3, quite:1.2, utterly:1.7, slightly:0.6, somewhat:0.7, marginally:0.6 };
+var CONTRAST = new Set(["but","however","yet"]);
+
+function toks(s){
+  return String(s).toLowerCase().replace(/[^a-z0-9'\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+}
+function analyze(text, opt){
+  opt = opt || {};
+  var ts = toks(text);
+  var contrib = ts.map(function(){ return 0; });
+  var note = ts.map(function(){ return ""; });
+  var ci = -1, i, j;
+  if (opt.contrast) { for (i = 0; i < ts.length; i++) { if (CONTRAST.has(ts[i])) { ci = i; break; } } }
+  for (i = 0; i < ts.length; i++) {
+    var base = LEX[ts[i]];
+    if (base === undefined) continue;
+    var m = 1, parts = [];
+    if (opt.intens) {
+      for (j = i - 1; j >= Math.max(0, i - 2); j--) {
+        if (INTENS[ts[j]] !== undefined) { m *= INTENS[ts[j]];
+          parts.push('intensified by "' + ts[j] + '" x' + INTENS[ts[j]]); break; }
+      }
+    }
+    if (opt.neg) {
+      for (j = i - 1; j >= Math.max(0, i - 3); j--) {
+        if (NEGATORS.has(ts[j])) { m *= -0.75;
+          parts.push('negated by "' + ts[j] + '" x-0.75'); break; }
+      }
+    }
+    if (opt.contrast && ci >= 0 && i !== ci) {
+      var w = i < ci ? 0.4 : 1.6; m *= w;
+      parts.push((i < ci ? "before" : "after") + ' "' + ts[ci] + '" x' + w);
+    }
+    contrib[i] = base * m;
+    note[i] = parts.join("; ");
+  }
+  return { ts: ts, contrib: contrib, note: note,
+           total: contrib.reduce(function(a, b){ return a + b; }, 0), ci: ci };
+}
+function verdict(v){ return v > 0.25 ? "POSITIVE" : (v < -0.25 ? "NEGATIVE" : "NEUTRAL / UNDECIDED"); }
+
+/* ---------------- widget for problems 2 and 3 ---------------- */
+(function(){
+  var ta = document.getElementById("lx-text");
+  var out = document.getElementById("lx-readout"), det = document.getElementById("lx-detail");
+  var cn = document.getElementById("lx-neg"), ci = document.getElementById("lx-int"),
+      cc = document.getElementById("lx-con");
+  function draw(){
+    var opt = { neg: cn.checked, intens: ci.checked, contrast: cc.checked };
+    var r = analyze(ta.value, opt);
+    var rules = [];
+    if (opt.neg) rules.push("negation");
+    if (opt.intens) rules.push("intensifiers");
+    if (opt.contrast) rules.push("contrast");
+    out.textContent = "total = " + r.total.toFixed(2) + "   ->   " + verdict(r.total) +
+      "    |  rules on: " + (rules.length ? rules.join(", ") : "none (raw sum)");
+    var lines = [], k;
+    for (k = 0; k < r.ts.length; k++) {
+      if (LEX[r.ts[k]] !== undefined) {
+        lines.push("  " + r.ts[k].padEnd(14) + "base " + String(LEX[r.ts[k]]).padStart(3) +
+          "   ->  " + r.contrib[k].toFixed(2).padStart(7) +
+          (r.note[k] ? "   [" + r.note[k] + "]" : ""));
+      }
+    }
+    det.textContent = lines.length
+      ? "token         base       contribution\n" + lines.join("\n") +
+        "\n" + "-".repeat(46) + "\n  TOTAL" + r.total.toFixed(2).padStart(28)
+      : "No token in this sentence is in the lexicon, so the total is 0.00.";
+  }
+  ta.addEventListener("input", draw);
+  cn.addEventListener("change", draw); ci.addEventListener("change", draw);
+  cc.addEventListener("change", draw);
+  var pres = document.querySelectorAll("[data-lx]");
+  for (var p = 0; p < pres.length; p++) {
+    (function(btn){ btn.addEventListener("click", function(){
+      ta.value = btn.getAttribute("data-lx"); draw(); }); })(pres[p]);
+  }
+  draw();
+})();
+
+/* ---------------- widget for problem 4 ---------------- */
+(function(){
+  var a = document.getElementById("bw-a"), b = document.getElementById("bw-b");
+  var cv = document.getElementById("bw-canvas"), ctx = cv.getContext("2d");
+  var out = document.getElementById("bw-readout");
+  function counts(t){ var m = {}; toks(t).forEach(function(w){ m[w] = (m[w] || 0) + 1; }); return m; }
+  function draw(){
+    var ca = counts(a.value), cb = counts(b.value);
+    var vocab = Object.keys(ca).concat(Object.keys(cb))
+      .filter(function(v, i, s){ return s.indexOf(v) === i; }).sort();
+    var W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+    var left = 36, right = W - 18, base = H - 50;
+    var n = Math.max(1, vocab.length), bw = (right - left) / n, mx = 1, i;
+    for (i = 0; i < vocab.length; i++) mx = Math.max(mx, ca[vocab[i]] || 0, cb[vocab[i]] || 0);
+    var sc = (base - 38) / mx, l1 = 0;
+    ctx.strokeStyle = "#CFD7DF"; ctx.beginPath();
+    ctx.moveTo(left, base); ctx.lineTo(right, base); ctx.stroke();
+    for (i = 0; i < vocab.length; i++) {
+      var va = ca[vocab[i]] || 0, vb = cb[vocab[i]] || 0, x = left + i * bw;
+      l1 += Math.abs(va - vb);
+      ctx.fillStyle = "#1F4E79"; ctx.fillRect(x + bw * 0.12, base - va * sc, bw * 0.34, va * sc);
+      ctx.fillStyle = "#F9A825"; ctx.fillRect(x + bw * 0.52, base - vb * sc, bw * 0.34, vb * sc);
+      ctx.fillStyle = "#555"; ctx.font = (bw < 46 ? "9px" : "11px") + " monospace";
+      ctx.save(); ctx.translate(x + bw * 0.5, base + 14); ctx.rotate(-Math.PI / 6);
+      ctx.fillText(vocab[i], 0, 0); ctx.restore();
+      if (va !== vb) { ctx.strokeStyle = "#C00000"; ctx.lineWidth = 2;
+        ctx.strokeRect(x + bw * 0.06, 22, bw * 0.88, base - 22); ctx.lineWidth = 1; }
+    }
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillStyle = "#1F4E79"; ctx.fillText("sentence A", left + 2, 15);
+    ctx.fillStyle = "#F9A825"; ctx.fillText("sentence B", left + 92, 15);
+    out.textContent = "|vocabulary| = " + vocab.length +
+      "   L1 distance = " + l1 +
+      (l1 === 0 ? "   ->  COLLISION: identical count vectors. No bag-of-words model can separate them."
+                : "   ->  not a collision: the vectors differ, so a bag-of-words model could tell them apart.");
+  }
+  a.addEventListener("input", draw); b.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---------------- widget for problems 5 and 6 ---------------- */
+(function(){
+  var DATA = [
+    { s: 0.95, y: 1 }, { s: 0.88, y: 1 }, { s: 0.72, y: 0 }, { s: 0.65, y: 1 },
+    { s: 0.58, y: 0 }, { s: 0.44, y: 1 }, { s: 0.31, y: 0 }, { s: 0.12, y: 0 }
+  ];
+  var sl = document.getElementById("th-t");
+  var cv = document.getElementById("th-canvas"), ctx = cv.getContext("2d");
+  var out = document.getElementById("th-readout"), det = document.getElementById("th-detail");
+  function auc(){
+    var P = DATA.filter(function(d){ return d.y === 1; });
+    var N = DATA.filter(function(d){ return d.y === 0; });
+    var c = 0;
+    P.forEach(function(p){ N.forEach(function(q){
+      c += p.s > q.s ? 1 : (p.s === q.s ? 0.5 : 0); }); });
+    return { a: c / (P.length * N.length), c: c, n: P.length * N.length };
+  }
+  var A = auc();
+  function draw(){
+    var t = +sl.value, TP = 0, FP = 0, FN = 0, TN = 0, i;
+    for (i = 0; i < DATA.length; i++) {
+      var p = DATA[i].s >= t ? 1 : 0;
+      if (DATA[i].y === 1) { if (p) TP++; else FN++; } else { if (p) FP++; else TN++; }
+    }
+    var P = TP + FP > 0 ? TP / (TP + FP) : 0;
+    var R = TP + FN > 0 ? TP / (TP + FN) : 0;
+    var F = P + R > 0 ? 2 * P * R / (P + R) : 0;
+    var W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+    var left = 40, right = W - 40, y0 = 92;
+    ctx.strokeStyle = "#CFD7DF"; ctx.beginPath();
+    ctx.moveTo(left, y0); ctx.lineTo(right, y0); ctx.stroke();
+    for (i = 0; i <= 10; i++) {
+      var gx = left + (right - left) * i / 10;
+      ctx.strokeStyle = "#E8ECF1"; ctx.beginPath();
+      ctx.moveTo(gx, y0 - 6); ctx.lineTo(gx, y0 + 6); ctx.stroke();
+      ctx.fillStyle = "#888"; ctx.font = "9px monospace";
+      ctx.fillText((i / 10).toFixed(1), gx - 8, y0 + 20);
+    }
+    DATA.forEach(function(d){
+      var x = left + (right - left) * d.s;
+      var pos = d.y === 1;
+      ctx.fillStyle = pos ? "#2E7D32" : "#1F4E79";
+      ctx.beginPath(); ctx.arc(x, pos ? y0 - 26 : y0 + 34, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFF"; ctx.font = "bold 9px monospace";
+      ctx.fillText(pos ? "P" : "N", x - 3, (pos ? y0 - 26 : y0 + 34) + 3);
+      ctx.fillStyle = "#555"; ctx.font = "9px monospace";
+      ctx.fillText(d.s.toFixed(2), x - 10, pos ? y0 - 40 : y0 + 56);
+    });
+    ctx.strokeStyle = "#C00000"; ctx.lineWidth = 2;
+    var tx = left + (right - left) * t;
+    ctx.beginPath(); ctx.moveTo(tx, 14); ctx.lineTo(tx, H - 12); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = "#C00000"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText("t = " + t.toFixed(2), tx + 4, 14);
+    ctx.fillStyle = "#555"; ctx.font = "10px sans-serif";
+    ctx.fillText("predicted NEGATIVE", left + 4, H - 2);
+    ctx.fillText("predicted POSITIVE", right - 110, H - 2);
+    out.textContent = "t = " + t.toFixed(2) + "   P = " + P.toFixed(4) +
+      "   R = " + R.toFixed(4) + "   F1 = " + F.toFixed(4);
+    det.textContent =
+      "TP = " + TP + "   FP = " + FP + "   FN = " + FN + "   TN = " + TN + "\n" +
+      "precision = " + TP + "/" + (TP + FP) + " = " + P.toFixed(4) + "\n" +
+      "recall    = " + TP + "/" + (TP + FN) + " = " + R.toFixed(4) + "\n" +
+      "F1        = 2TP/(2TP+FP+FN) = " + (2 * TP) + "/" + (2 * TP + FP + FN) + " = " + F.toFixed(4) + "\n\n" +
+      "AUC (threshold-free) = concordant pairs / all pairs = " +
+      A.c + "/" + A.n + " = " + A.a.toFixed(4);
+  }
+  sl.addEventListener("input", draw);
+  draw();
+})();
+
+/* ---------------- widget for problem 7 ---------------- */
+(function(){
+  var ids = ["ec-n0","ec-c0","ec-a0","ec-n1","ec-c1","ec-a1","ec-n2","ec-c2","ec-a2"];
+  var cv = document.getElementById("ec-canvas"), ctx = cv.getContext("2d");
+  var out = document.getElementById("ec-out");
+  function val(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+  function up(){
+    var rows = [], i, N = 0;
+    for (i = 0; i < 3; i++) {
+      var r = { n: val("ec-n" + i), conf: val("ec-c" + i), acc: val("ec-a" + i) };
+      N += r.n; rows.push(r);
+    }
+    var W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+    var pad = 46, size = Math.min(W, H) - pad - 30;
+    var X = function(x){ return pad + x * size; }, Y = function(y){ return pad + size - y * size; };
+    ctx.strokeStyle = "#CFD7DF"; ctx.strokeRect(X(0), Y(1), size, size);
+    for (i = 1; i < 5; i++) {
+      ctx.strokeStyle = "#EEF1F5";
+      ctx.beginPath(); ctx.moveTo(X(i / 5), Y(0)); ctx.lineTo(X(i / 5), Y(1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(0), Y(i / 5)); ctx.lineTo(X(1), Y(i / 5)); ctx.stroke();
+    }
+    ctx.strokeStyle = "#888"; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(1)); ctx.stroke(); ctx.setLineDash([]);
+    var ece = 0, lines = ["bin      n    conf     acc      gap      weight   contribution"];
+    var order = rows.map(function(r, k){ return { r: r, k: k }; })
+      .sort(function(p, q){ return p.r.conf - q.r.conf; });
+    ctx.strokeStyle = "#C00000"; ctx.lineWidth = 2; ctx.beginPath();
+    order.forEach(function(o, k){
+      if (k === 0) ctx.moveTo(X(o.r.conf), Y(o.r.acc)); else ctx.lineTo(X(o.r.conf), Y(o.r.acc));
+    });
+    ctx.stroke(); ctx.lineWidth = 1;
+    var names = ["high", "mid", "low"];
+    for (i = 0; i < 3; i++) {
+      var r = rows[i], w = N > 0 ? r.n / N : 0, gap = Math.abs(r.acc - r.conf), c = w * gap;
+      ece += c;
+      var rad = 4 + 9 * Math.sqrt(w);
+      ctx.fillStyle = "rgba(192,0,0,0.75)";
+      ctx.beginPath(); ctx.arc(X(r.conf), Y(r.acc), rad, 0, Math.PI * 2); ctx.fill();
+      lines.push("  " + names[i].padEnd(7) + String(r.n).padStart(4) +
+        r.conf.toFixed(2).padStart(8) + r.acc.toFixed(2).padStart(9) +
+        (r.acc - r.conf).toFixed(2).padStart(9) + w.toFixed(3).padStart(10) +
+        c.toFixed(4).padStart(14));
+    }
+    ctx.fillStyle = "#555"; ctx.font = "10px sans-serif";
+    ctx.fillText("mean confidence", X(0.20), Y(0) + 26);
+    ctx.save(); ctx.translate(14, Y(0.16)); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("observed accuracy", 0, 0); ctx.restore();
+    ctx.fillStyle = "#888"; ctx.font = "bold 10px sans-serif";
+    ctx.fillText("perfect calibration", X(0.34), Y(0.55));
+    out.textContent = lines.join("\n") + "\n" + "-".repeat(62) +
+      "\n  N = " + N + "      ECE = sum of contributions = " + ece.toFixed(4) +
+      (ece > 0.05
+        ? "\n\n  ECE above about 0.05 means the reported confidences cannot be\n" +
+          "  used as probabilities by any downstream rule without recalibration."
+        : "\n\n  Low ECE: reported confidences track observed accuracy closely.");
+  }
+  ids.forEach(function(id){ document.getElementById(id).addEventListener("input", up); });
+  up();
+})();
+
+/* ---------------- widget for problem 8 ---------------- */
+(function(){
+  var ids = ["sr-na","sr-ca","sr-nb","sr-cb"];
+  var out = document.getElementById("sr-out");
+  function val(id){ var v = parseInt(document.getElementById(id).value, 10); return isNaN(v) || v < 0 ? 0 : v; }
+  function up(){
+    var na = val("sr-na"), ca = Math.min(val("sr-ca"), na);
+    var nb = val("sr-nb"), cb = Math.min(val("sr-cb"), nb);
+    var N = na + nb;
+    if (N === 0) { out.textContent = "Both slices are empty."; return; }
+    var accA = na ? ca / na : 0, accB = nb ? cb / nb : 0, ov = (ca + cb) / N;
+    var best = (na ? ca / na : 0);
+    var noGap = (Math.round(nb * best) + ca) / N;
+    out.textContent =
+      "slice        n      correct    accuracy\n" +
+      "  A" + String(na).padStart(10) + String(ca).padStart(11) + accA.toFixed(4).padStart(12) + "\n" +
+      "  B" + String(nb).padStart(10) + String(cb).padStart(11) + accB.toFixed(4).padStart(12) + "\n" +
+      "  OVERALL" + String(N).padStart(4) + String(ca + cb).padStart(11) + ov.toFixed(4).padStart(12) + "\n\n" +
+      "slice gap (A - B)          = " + ((accA - accB) * 100).toFixed(1) + " points\n" +
+      "B's share of the set       = " + ((nb / N) * 100).toFixed(1) + "%\n" +
+      "overall if B matched A     = " + noGap.toFixed(4) + "\n" +
+      "visible cost in the average= " + ((noGap - ov) * 100).toFixed(2) + " points\n" +
+      (accA - accB > 0.05 && (noGap - ov) < 0.02
+        ? "\nThe gap is large and the average barely moves. This is precisely\n" +
+          "the case a headline metric is guaranteed to miss."
+        : "");
+  }
+  ids.forEach(function(id){ document.getElementById(id).addEventListener("input", up); });
+  up();
+})();
+</script>
+</body>
+</html>

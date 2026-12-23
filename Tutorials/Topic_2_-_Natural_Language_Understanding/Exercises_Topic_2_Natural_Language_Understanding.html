@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Topic 2 Exercises — Natural Language Understanding</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+       margin: 0; background: #F7F9FC; color: #1A1A1A; line-height: 1.6; }
+.container { max-width: 980px; margin: 24px auto 48px; background: white;
+             padding: 32px 48px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-radius: 8px; }
+.brand { color: #888; font-size: 0.85em; letter-spacing: 0.05em; text-transform: uppercase; }
+h1 { color: #1F4E79; font-size: 1.9em; border-bottom: 3px solid #1F4E79;
+     padding-bottom: 10px; margin: 6px 0 8px; }
+.subtitle { color: #555; font-style: italic; margin-bottom: 24px; }
+h2 { color: #1F4E79; font-size: 1.35em; margin-top: 40px;
+     border-bottom: 1px solid #D0D8E0; padding-bottom: 4px; }
+h3 { color: #333; font-size: 1.12em; margin-top: 24px; }
+h4 { color: #555; font-size: 1.0em; margin-top: 18px; }
+p { margin: 12px 0; } ul, ol { margin: 12px 0; padding-left: 26px; } li { margin: 6px 0; }
+code { font-family: "SF Mono", Consolas, Monaco, monospace; background: #F2F4F7;
+       padding: 2px 6px; border-radius: 3px; font-size: 0.92em; }
+pre { background: #F2F4F7; padding: 14px 18px; border-radius: 6px; overflow-x: auto;
+      border-left: 4px solid #1F4E79;
+      font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em; }
+.callout { background: #EAF1F8; border-left: 4px solid #1F4E79;
+           padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+.callout strong { color: #1F4E79; }
+.warn { background: #FFF8E1; border-left: 4px solid #F9A825; padding: 12px 16px;
+        margin: 14px 0; border-radius: 4px; font-size: 0.93em; }
+.demo { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+        padding: 22px; margin: 22px 0; }
+.demo h3 { margin-top: 0; color: #1F4E79; }
+.controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; font-size: 0.88em; }
+.control label { color: #555; }
+.control input[type="range"] { width: 180px; }
+.control input[type="number"] { width: 80px; padding: 4px 8px;
+            border: 1px solid #CFD7DF; border-radius: 4px; font-family: inherit; }
+.control select { padding: 5px 8px; border: 1px solid #CFD7DF; border-radius: 4px;
+                  font-family: inherit; }
+.readout { background: white; border: 1px solid #E0E5EB; padding: 10px 14px;
+           border-radius: 6px; font-family: "SF Mono", Consolas, monospace;
+           font-size: 0.88em; min-width: 220px; }
+button { background: #1F4E79; color: white; border: 0; padding: 8px 16px;
+         border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.93em; }
+button:hover { background: #2D5C8C; }
+button.secondary { background: #E0E5EB; color: #1A1A1A; }
+button.secondary:hover { background: #CFD7DF; }
+canvas { background: white; border: 1px solid #E0E5EB; border-radius: 4px; display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+      background: #F2F4F7; padding: 4px 8px; border-radius: 4px; }
+.eq-block { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+            background: #F2F4F7; padding: 14px 18px; border-radius: 6px;
+            text-align: center; margin: 14px 0; display: block; }
+.nav { display: flex; justify-content: space-between; margin-top: 40px;
+       padding-top: 16px; border-top: 1px solid #E0E5EB; font-size: 0.9em; color: #555; }
+.nav a { color: #1F4E79; text-decoration: none; } .nav a:hover { text-decoration: underline; }
+.toc { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+       padding: 16px 22px; margin-bottom: 28px; font-size: 0.92em; }
+.toc h3 { margin: 0 0 8px; color: #1F4E79; font-size: 1.0em; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; }
+.toc a { color: #1F4E79; text-decoration: none; } .toc a:hover { text-decoration: underline; }
+.tag { display: inline-block; padding: 2px 8px; background: #E0E5EB;
+       border-radius: 12px; font-size: 0.75em; color: #555;
+       text-transform: uppercase; letter-spacing: 0.04em; margin-left: 8px; }
+.tag.interactive { background: #E1F0EA; color: #1B5E20; }
+.tag.code { background: #F2F4F7; color: #555; }
+.tag.math { background: #FCE8EE; color: #6E1414; }
+table.cmp { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 0.92em; }
+table.cmp th, table.cmp td { border: 1px solid #E0E5EB; padding: 8px 12px; text-align: left; }
+table.cmp th { background: #F2F4F7; color: #1F4E79; }
+.archetype { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+.arc-card { border: 1px solid #D0D8E0; border-radius: 8px; padding: 14px;
+            background: white; font-size: 0.9em; }
+.arc-card .name { color: #1F4E79; font-weight: 600; }
+.arc-card .role { color: #555; margin-top: 6px; }
+/* --- additions for this topic (append-only) --- */
+.demo textarea { width: 100%; padding: 8px 10px; border: 1px solid #CFD7DF; border-radius: 4px;
+                 font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.86em;
+                 line-height: 1.5; resize: vertical; }
+.two-up { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.scrollbox { max-height: 340px; overflow-y: auto; }
+table.cm { border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+table.cm td, table.cm th { border: 1px solid #D0D8E0; padding: 10px 14px; text-align: center;
+                           font-family: "SF Mono", Consolas, monospace; }
+table.cm th { background: #F2F4F7; color: #1F4E79; font-family: inherit; font-size: 0.92em; }
+td.tp { background: #E1F0EA; } td.tn { background: #EAF1F8; }
+td.fp { background: #FFF8E1; } td.fn { background: #FBD9D6; }
+.mini { font-size: 0.85em; color: #666; margin-top: 8px; }
+canvas { max-width: 100%; height: auto; }
+.exercise { border: 1px solid #E0E5EB; border-radius: 8px; padding: 20px 24px;
+            margin: 22px 0; background: #FFFFFF; }
+.exercise h3 { margin-top: 0; color: #1F4E79; }
+.qtype { font-size: 0.76em; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+.stem { margin: 10px 0; }
+details { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 6px;
+          padding: 10px 16px; margin-top: 16px; }
+summary { cursor: pointer; color: #1F4E79; font-weight: 600; }
+details > *:first-child + * { margin-top: 12px; }
+.diff { display: inline-block; padding: 2px 8px; border-radius: 12px;
+        font-size: 0.72em; letter-spacing: 0.04em; text-transform: uppercase; margin-left: 8px; }
+.diff.easy { background: #E1F0EA; color: #1B5E20; }
+.diff.mid  { background: #FFF8E1; color: #7A5600; }
+.diff.hard { background: #FCE8EE; color: #6E1414; }
+tr.hit td { background: #E1F0EA; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand">Exercises &middot; ~ 90 min</div>
+<h1>Topic 2 Exercises — Natural Language Understanding</h1>
+<p class="subtitle">Fourteen problems, in order of difficulty: arithmetic you should be able to do with a calculator, predictions you check against a live widget, code you write and run, and questions with no formula at all.</p>
+
+<div class="callout">
+  <strong>How to use these.</strong> For the by-hand problems, keep four decimal places and do not round until the end. For the widget problems, write your prediction down first &mdash; the point is the comparison, and reading the answer off the screen teaches nothing. Everything here is single-label binary classification, matching the topic project.
+</div>
+
+<div class="toc">
+  <h3>The problems</h3>
+  <ol>
+    <li><a href="#e1">A bag-of-words vector by hand</a></li>
+    <li><a href="#e2">TF&ndash;IDF for a whole document</a></li>
+    <li><a href="#e3">Three definitions of idf</a></li>
+    <li><a href="#e4">A linear classifier's score by hand</a></li>
+    <li><a href="#e5">Metrics from a confusion matrix</a></li>
+    <li><a href="#e6">Imbalance and the crossover prevalence</a></li>
+    <li><a href="#e7">Threshold sweep: predict, then check</a></li>
+    <li><a href="#e8">Temperature scaling: predict, then check</a></li>
+    <li><a href="#e9">Code: TF&ndash;IDF in pure Python</a></li>
+    <li><a href="#e10">Code: metrics from four counts</a></li>
+    <li><a href="#e11">Code: freezing layers and counting parameters</a></li>
+    <li><a href="#e12">Explain: the metric a stakeholder should see</a></li>
+    <li><a href="#e13">Explain: 1,000 labels and no GPU</a></li>
+    <li><a href="#e14">Explain: what the score in the API response means</a></li>
+  </ol>
+</div>
+
+<!-- 1 -->
+<div class="exercise" id="e1">
+  <div class="qtype">By hand &middot; representation</div>
+  <h3>1 &middot; A bag-of-words vector by hand <span class="diff easy">warm-up</span></h3>
+  <div class="stem">
+    <p>Take these two documents, lowercased, punctuation stripped, no stop-word removal, no stemming:</p>
+    <pre>A: the refund was processed but the item was not returned
+B: the item was returned but the refund was not processed</pre>
+    <ol>
+      <li>Write the shared vocabulary in alphabetical order and give <span class="eq">|V|</span>.</li>
+      <li>Write the count vector for A and for B in that order.</li>
+      <li>Compute the cosine similarity between them.</li>
+      <li>These two sentences describe opposite situations, one of which entitles the customer to money. What does your answer to part 3 imply about any classifier built on this representation?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="exercise" id="e2">
+  <div class="qtype">By hand &middot; TF&ndash;IDF</div>
+  <h3>2 &middot; TF&ndash;IDF for a whole document <span class="diff easy">warm-up</span></h3>
+  <div class="stem">
+    <p>A corpus of five app-store reviews, <span class="eq">N = 5</span>:</p>
+    <pre>d1: the app crashed on launch
+d2: the app crashed again after the update
+d3: great app, no issues at all
+d4: the update fixed my issues
+d5: launch day was smooth</pre>
+    <p>Using <span class="eq">tf(t, d) = count(t, d) / |d|</span> and <span class="eq">idf(t) = log<sub>10</sub>(N / df(t))</span>:</p>
+    <ol>
+      <li>Compute df for every term of <span class="eq">d1</span>.</li>
+      <li>Produce the full tf&ndash;idf table for <span class="eq">d1</span>, sorted from largest to smallest.</li>
+      <li>Which term scores highest? Is that the term you would want a complaint classifier to lean on? Explain what went wrong and name two fixes.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="exercise" id="e3">
+  <div class="qtype">By hand + widget &middot; TF&ndash;IDF</div>
+  <h3>3 &middot; Three definitions of idf <span class="diff easy">warm-up</span></h3>
+  <div class="stem">
+    <p>Still with <span class="eq">N = 5</span>. Fill in this table by hand for <span class="eq">df &isin; {1, 2, 3, 5}</span>, then check every cell against the widget below.</p>
+    <table class="cmp">
+      <tr><th>df</th><th>log<sub>10</sub>(N/df)</th><th>ln(N/df)</th><th>ln((1+N)/(1+df)) + 1 &nbsp;(scikit-learn)</th></tr>
+      <tr><td>1</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>3</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>5</td><td>?</td><td>?</td><td>?</td></tr>
+    </table>
+    <p>Then answer: what happens to a term that occurs in every document under each of the three definitions, and why did scikit-learn's authors choose a form that never reaches zero?</p>
+  </div>
+  <div class="demo">
+    <h3>Widget &middot; idf calculator</h3>
+    <div class="controls">
+      <div class="control"><label>N (documents)</label><input type="number" id="idf-N" value="5" min="1"></div>
+      <div class="control"><label>df (documents containing t)</label><input type="number" id="idf-df" value="1" min="1"></div>
+    </div>
+    <pre id="idf-out"></pre>
+  </div>
+</div>
+
+<!-- 4 -->
+<div class="exercise" id="e4">
+  <div class="qtype">By hand &middot; linear model</div>
+  <h3>4 &middot; A linear classifier's score by hand <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>A logistic-regression complaint detector (label 1 = complaint) has learned these weights, with bias <span class="eq">b = &minus;0.30</span>:</p>
+    <pre>w(refund) = +2.10    w(broken) = +1.60
+w(thanks) = -2.40    w(quick)  = -1.10</pre>
+    <p>An incoming message produces the TF&ndash;IDF features <code>refund = 0.50</code> and <code>thanks = 0.40</code>; every other coordinate is 0.</p>
+    <ol>
+      <li>Compute <span class="eq">z</span> and <span class="eq">p = &sigma;(z)</span> to four decimal places.</li>
+      <li>What label is predicted at a threshold of 0.5? At a threshold of 0.4?</li>
+      <li>What bias <span class="eq">b</span> would place this exact message on the decision boundary?</li>
+      <li>The vocabulary has 30,000 entries. How many multiplications did part 1 actually require, and why?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 5 -->
+<div class="exercise" id="e5">
+  <div class="qtype">By hand &middot; evaluation</div>
+  <h3>5 &middot; Metrics from a confusion matrix <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>A complaint detector is evaluated on 1,200 held-out messages at threshold 0.5. Positive = complaint.</p>
+    <table class="cm">
+      <tr><th></th><th>predicted 1</th><th>predicted 0</th></tr>
+      <tr><th>actual 1</th><td class="tp">180</td><td class="fn">60</td></tr>
+      <tr><th>actual 0</th><td class="fp">120</td><td class="tn">840</td></tr>
+    </table>
+    <ol>
+      <li>Compute accuracy, precision, recall and F1 to four decimal places.</li>
+      <li>What is the positive-class prevalence, and what accuracy would a model that always predicts 0 achieve?</li>
+      <li>The team's report says "85% accurate". Write the one additional sentence that turns that into an honest summary.</li>
+      <li>Support staff complain that they are chasing too many non-complaints. Which metric are they describing, and which way should the threshold move?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 6 -->
+<div class="exercise" id="e6">
+  <div class="qtype">By hand &middot; imbalance</div>
+  <h3>6 &middot; Imbalance and the crossover prevalence <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>A safety-flag classifier runs on 5,000 held-out messages. The true prevalence of the positive class is 2%. Your detector has a true-positive rate (recall) of 0.80 and a false-positive rate of 0.04.</p>
+    <ol>
+      <li>How many messages are truly positive and truly negative?</li>
+      <li>Fill in the confusion matrix for the detector and compute accuracy, precision, recall and F1.</li>
+      <li>What accuracy does a model that always predicts 0 achieve on this data?</li>
+      <li>Above what prevalence would the detector beat the do-nothing model on accuracy? Derive it, then say what your answer means for using accuracy as the headline metric here.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- 7 -->
+<div class="exercise" id="e7">
+  <div class="qtype">Predict, then check &middot; threshold</div>
+  <h3>7 &middot; Threshold sweep: predict, then check <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>Twelve held-out examples, with their true labels and the model's scores:</p>
+    <table class="cmp">
+      <tr><th>id</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr>
+      <tr><th>true label</th><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+      <tr><th>score</th><td>0.95</td><td>0.88</td><td>0.82</td><td>0.71</td><td>0.66</td><td>0.58</td><td>0.49</td><td>0.44</td><td>0.35</td><td>0.22</td><td>0.18</td><td>0.07</td></tr>
+    </table>
+    <p>Before touching the widget, compute by hand the confusion matrix and all four metrics at thresholds <strong>0.50</strong>, <strong>0.70</strong> and <strong>0.40</strong>. Write down which threshold you expect to maximize F1, and what you expect accuracy to do across the three. Then check.</p>
+  </div>
+  <div class="demo">
+    <h3>Widget &middot; threshold sweep over the twelve examples</h3>
+    <div class="controls">
+      <div class="control"><label for="ex-th">threshold = <span id="ex-thv"></span></label>
+        <input type="range" id="ex-th" min="0.01" max="0.99" step="0.01" value="0.50"></div>
+    </div>
+    <div id="ex-th-table"></div>
+    <div class="two-up" style="margin-top:12px">
+      <div id="ex-th-grid"></div>
+      <div class="readout" id="ex-th-out" style="flex:1 1 340px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 8 -->
+<div class="exercise" id="e8">
+  <div class="qtype">Predict, then check &middot; calibration</div>
+  <h3>8 &middot; Temperature scaling: predict, then check <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>A binary classification head produces the logits <span class="eq">z = [z<sub>0</sub>, z<sub>1</sub>] = [1.20, 3.00]</span>.</p>
+    <ol>
+      <li>Compute <span class="eq">p<sub>1</sub></span> at <span class="eq">T = 1</span> using the identity <span class="eq">p<sub>1</sub> = &sigma;(z<sub>1</sub> &minus; z<sub>0</sub>)</span>, to four decimals.</li>
+      <li>Predict, before computing, whether <span class="eq">T = 2</span> raises or lowers <span class="eq">p<sub>1</sub></span>, and whether it changes the predicted label. Then compute <span class="eq">p<sub>1</sub></span> at <span class="eq">T = 2</span> and at <span class="eq">T = 0.5</span>.</li>
+      <li>Add 5 to both logits and recompute at <span class="eq">T = 1</span>. Explain the result in one sentence.</li>
+      <li>If this model's held-out ECE is 0.11 with mean confidence above accuracy, would you fit <span class="eq">T &gt; 1</span> or <span class="eq">T &lt; 1</span>? What happens to F1 as a result?</li>
+    </ol>
+  </div>
+  <div class="demo">
+    <h3>Widget &middot; two logits, one temperature</h3>
+    <div class="controls">
+      <div class="control"><label for="ts-z0">z<sub>0</sub> = <span id="ts-z0v"></span></label>
+        <input type="range" id="ts-z0" min="-5" max="5" step="0.1" value="1.2"></div>
+      <div class="control"><label for="ts-z1">z<sub>1</sub> = <span id="ts-z1v"></span></label>
+        <input type="range" id="ts-z1" min="-5" max="5" step="0.1" value="3.0"></div>
+      <div class="control"><label for="ts-T">T = <span id="ts-Tv"></span></label>
+        <input type="range" id="ts-T" min="0.1" max="5" step="0.1" value="1.0"></div>
+      <button class="secondary" id="ts-shift">Add +5 to both logits</button>
+    </div>
+    <pre id="ts-out"></pre>
+  </div>
+</div>
+
+<!-- 9 -->
+<div class="exercise" id="e9">
+  <div class="qtype">Code &middot; TF&ndash;IDF</div>
+  <h3>9 &middot; Code: TF&ndash;IDF in pure Python <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>Write <code>tfidf_row(docs, i)</code> using only the standard library. It takes a list of raw document strings and an index, and returns a dict mapping every term of <code>docs[i]</code> to its tf&ndash;idf weight, where <span class="eq">tf = count / |d|</span> and <span class="eq">idf = log<sub>10</sub>(N / df)</span>. Lowercase the text and strip everything that is not a letter, digit, apostrophe or space.</p>
+    <p>Run it on the corpus below and print each term with its weight to four decimals, sorted from largest to smallest.</p>
+<pre>corpus = [
+    "the service was slow and the food was cold",
+    "the food was excellent and the service was fast",
+    "slow service ruined the meal",
+    "excellent meal and excellent service",
+]</pre>
+    <p><strong>Expected output</strong> (this is the same corpus computed by hand in section 4 of the notes, so your program is checkable against pencil and paper):</p>
+<pre>was        0.0669
+cold       0.0669
+slow       0.0334
+food       0.0334
+the        0.0278
+and        0.0139
+service    0.0000</pre>
+  </div>
+</div>
+
+<!-- 10 -->
+<div class="exercise" id="e10">
+  <div class="qtype">Code &middot; evaluation</div>
+  <h3>10 &middot; Code: metrics from four counts <span class="diff mid">core</span></h3>
+  <div class="stem">
+    <p>Write <code>report(tp, fn, fp, tn)</code> returning a dict with keys <code>n</code>, <code>accuracy</code>, <code>precision</code>, <code>recall</code>, <code>f1</code>, each rounded to four decimals, and returning <code>None</code> for precision or recall when the denominator is zero (F1 is 0.0 in that case). Do not import anything.</p>
+    <p>Then call it twice and print the results:</p>
+<pre>print(report(180, 60, 120, 840))
+print(report(0, 60, 0, 1940))</pre>
+    <p><strong>Expected output</strong>:</p>
+<pre>{'n': 1200, 'accuracy': 0.85, 'precision': 0.6, 'recall': 0.75, 'f1': 0.6667}
+{'n': 2000, 'accuracy': 0.97, 'precision': None, 'recall': 0.0, 'f1': 0.0}</pre>
+    <p>The second line is the do-nothing classifier from problem 6. Say in one sentence what a dashboard that renders <code>None</code> as <code>0.00</code> would hide from its reader.</p>
+  </div>
+</div>
+
+<!-- 11 -->
+<div class="exercise" id="e11">
+  <div class="qtype">Code &middot; fine-tuning</div>
+  <h3>11 &middot; Code: freezing layers and counting parameters <span class="diff hard">stretch</span></h3>
+  <div class="stem">
+    <p>You are fine-tuning <code>distilbert-base-uncased</code> for single-label binary classification with only 900 labeled examples, so you decide to freeze the embedding table and the bottom four of the six encoder layers.</p>
+    <ol>
+      <li>Write the code that loads the model with two labels, applies that freezing, and prints trainable and total parameter counts with the trainable percentage to one decimal.</li>
+      <li>Compute the expected numbers by hand first. A DistilBERT encoder layer has <span class="eq">4d<sup>2</sup> + 4d</span> attention parameters, <span class="eq">2df + f + d</span> feed-forward parameters and <span class="eq">4d</span> layer-norm parameters, with <span class="eq">d = 768</span> and <span class="eq">f = 3072</span>. The embeddings are <span class="eq">30522d + 512d + 2d</span>. The head is <span class="eq">d<sup>2</sup> + d</span> (pre-classifier) plus <span class="eq">2d + 2</span> (classifier).</li>
+      <li>Explain why the warning about newly initialized <code>classifier</code> weights on the first load is expected, and when the same warning would indicate a real problem.</li>
+    </ol>
+    <p><strong>Expected output</strong>:</p>
+<pre>14,767,874 / 66,955,010 trainable (22.1%)</pre>
+  </div>
+</div>
+
+<!-- 12 -->
+<div class="exercise" id="e12">
+  <div class="qtype">Explain &middot; evaluation</div>
+  <h3>12 &middot; Explain: the metric a stakeholder should see <span class="diff hard">stretch</span></h3>
+  <div class="stem">
+    <p>Your team ships a binary classifier that routes incoming support messages to either an automated resolution path or a human queue. Roughly 8% of messages are eligible for automation. A product manager asks for "one number that tells me if it is working" and proposes accuracy.</p>
+    <p>Write a short answer (150&ndash;250 words) that: (a) explains concretely, with numbers from this setup, why accuracy alone will mislead; (b) proposes what you would put on the dashboard instead and why; and (c) names one situation in which accuracy <em>would</em> be the right headline.</p>
+  </div>
+</div>
+
+<!-- 13 -->
+<div class="exercise" id="e13">
+  <div class="qtype">Explain &middot; model choice</div>
+  <h3>13 &middot; Explain: 1,000 labels and no GPU <span class="diff hard">stretch</span></h3>
+  <div class="stem">
+    <p>You have 1,000 labeled examples of short in-domain text, a CPU-only server, and a hard requirement of under 50 ms per prediction at the ninety-fifth percentile. Decide between fine-tuning a pretrained encoder and training TF&ndash;IDF with logistic regression.</p>
+    <p>Justify your choice using at least two constraints, then describe one realistic situation in which your choice would be the wrong one and the other option would win. There is no single correct answer; the reasoning is what is being assessed.</p>
+  </div>
+</div>
+
+<!-- 14 -->
+<div class="exercise" id="e14">
+  <div class="qtype">Explain &middot; calibration</div>
+  <h3>14 &middot; Explain: what the score in the API response means <span class="diff hard">stretch</span></h3>
+  <div class="stem">
+    <p>Your service returns:</p>
+<pre>{"label": "complaint", "score": 0.94, "model_version": "distilbert-ft-v3"}</pre>
+    <p>An operations lead proposes a rule: auto-escalate anything with a score above 0.90, and tells the team this will be wrong "about one time in ten".</p>
+    <ol>
+      <li>Explain why that inference is not supported by the number, in terms a non-specialist can follow.</li>
+      <li>Describe the measurement you would run to find out whether it is true, including which data split you would use.</li>
+      <li>State what you would change in the service so the rule becomes defensible.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>If you finish early.</strong> Re-run problems 5 and 6 with the positive class flipped &mdash; call "not a complaint" the positive class and recompute all four metrics. Accuracy will not move; precision, recall and F1 will change substantially. Then write one sentence explaining why that is not a paradox.
+</div>
+
+<div class="nav">
+  <a href="Lecture_Notes_Topic_2_Natural_Language_Understanding.html">&larr; Back to the lecture notes</a>
+  <span>Topic 2 &mdash; Natural Language Understanding</span>
+</div>
+
+</div>
+
+<script>
+function f(x,n){ return Number(x).toFixed(n); }
+function sig(z){ return 1/(1+Math.exp(-z)); }
+function cmTable(tp,fn,fp,tn){
+  return '<table class="cm">' +
+    '<tr><th></th><th>predicted 1</th><th>predicted 0</th></tr>' +
+    '<tr><th>actual 1</th><td class="tp">TP = '+tp+'</td><td class="fn">FN = '+fn+'</td></tr>' +
+    '<tr><th>actual 0</th><td class="fp">FP = '+fp+'</td><td class="tn">TN = '+tn+'</td></tr>' +
+    '</table>';
+}
+
+/* --- problem 3: idf calculator --- */
+(function(){
+  var out = document.getElementById('idf-out');
+  if(!out) return;
+  var NEl = document.getElementById('idf-N'), dEl = document.getElementById('idf-df');
+  function up(){
+    var N = Math.max(1, Math.round(+NEl.value || 1));
+    var df = Math.max(1, Math.round(+dEl.value || 1));
+    var warn = (df > N) ? '\n\n# df cannot exceed N: a term cannot occur in more documents than exist.' : '';
+    out.textContent =
+      'N  = ' + N + '\n' +
+      'df = ' + df + '\n\n' +
+      'log10(N/df)            = log10(' + f(N/df,4) + ') = ' + f(Math.log(N/df)/Math.LN10, 4) + '\n' +
+      'ln(N/df)               = ln(' + f(N/df,4) + ')    = ' + f(Math.log(N/df), 4) + '\n' +
+      'ln((1+N)/(1+df)) + 1   = ln(' + f((1+N)/(1+df),4) + ') + 1 = ' + f(Math.log((1+N)/(1+df))+1, 4) + '\n\n' +
+      '# ratio between the two textbook forms is ln(10) = 2.3026 for every df,\n' +
+      '# so the ranking of terms is identical under either.' + warn;
+  }
+  NEl.addEventListener('input', up);
+  dEl.addEventListener('input', up);
+  up();
+})();
+
+/* --- problem 7: threshold sweep over twelve examples --- */
+(function(){
+  var tEl = document.getElementById('ex-th');
+  if(!tEl) return;
+  var tbl = document.getElementById('ex-th-table'), grid = document.getElementById('ex-th-grid'),
+      out = document.getElementById('ex-th-out');
+  var data = [
+    {id:1, y:1, s:0.95}, {id:2, y:1, s:0.88}, {id:3, y:0, s:0.82}, {id:4, y:1, s:0.71},
+    {id:5, y:0, s:0.66}, {id:6, y:1, s:0.58}, {id:7, y:0, s:0.49}, {id:8, y:1, s:0.44},
+    {id:9, y:0, s:0.35}, {id:10, y:0, s:0.22}, {id:11, y:1, s:0.18}, {id:12, y:0, s:0.07}
+  ];
+  function draw(){
+    var t = +tEl.value;
+    document.getElementById('ex-thv').textContent = f(t,2);
+    var tp=0, fn=0, fp=0, tn=0;
+    var rows = '<table class="cmp"><tr><th>id</th><th>true label</th><th>score</th><th>predicted</th><th>outcome</th></tr>';
+    data.forEach(function(d){
+      var pred = d.s >= t ? 1 : 0, kind;
+      if(d.y===1 && pred===1){ tp++; kind='TP'; }
+      else if(d.y===1){ fn++; kind='FN'; }
+      else if(pred===1){ fp++; kind='FP'; }
+      else { tn++; kind='TN'; }
+      rows += '<tr class="' + (pred ? 'hit' : '') + '"><td>' + d.id + '</td><td>' + d.y +
+              '</td><td>' + f(d.s,2) + '</td><td>' + pred + '</td><td><code>' + kind + '</code></td></tr>';
+    });
+    rows += '</table>';
+    tbl.innerHTML = rows;
+    grid.innerHTML = cmTable(tp,fn,fp,tn);
+    var n = tp+fn+fp+tn;
+    var acc = (tp+tn)/n;
+    var prec = (tp+fp) ? tp/(tp+fp) : null;
+    var rec = (tp+fn) ? tp/(tp+fn) : null;
+    var f1 = (prec && rec) ? 2*prec*rec/(prec+rec) : 0;
+    out.innerHTML =
+      'threshold = ' + f(t,2) + ' &nbsp;|&nbsp; predicted positive: ' + (tp+fp) + ' of 12<br>' +
+      'accuracy  = (' + tp + '+' + tn + ')/12 = ' + f(acc,4) + '<br>' +
+      'precision = ' + (prec===null ? 'undefined (no positive predictions)' : tp + '/' + (tp+fp) + ' = ' + f(prec,4)) + '<br>' +
+      'recall    = ' + (rec===null ? 'undefined' : tp + '/' + (tp+fn) + ' = ' + f(rec,4)) + '<br>' +
+      'F1        = ' + f(f1,4);
+  }
+  tEl.addEventListener('input', draw);
+  draw();
+})();
+
+/* --- problem 8: two logits and a temperature --- */
+(function(){
+  var out = document.getElementById('ts-out');
+  if(!out) return;
+  var z0El=document.getElementById('ts-z0'), z1El=document.getElementById('ts-z1'), TEl=document.getElementById('ts-T');
+  var shift = 0;
+  function up(){
+    var z0 = +z0El.value + shift, z1 = +z1El.value + shift, T = +TEl.value;
+    document.getElementById('ts-z0v').textContent = f(+z0El.value,1);
+    document.getElementById('ts-z1v').textContent = f(+z1El.value,1);
+    document.getElementById('ts-Tv').textContent = f(T,1);
+    var d = z1 - z0, p1 = sig(d/T), p0 = 1 - p1;
+    out.textContent =
+      'logits (with shift +' + shift + ') : z0 = ' + f(z0,2) + ', z1 = ' + f(z1,2) + '\n' +
+      'temperature                  : T  = ' + f(T,2) + '\n\n' +
+      'z1 - z0            = ' + f(d,4) + '\n' +
+      '(z1 - z0) / T      = ' + f(d/T,4) + '\n' +
+      'p1 = sigma((z1-z0)/T) = ' + f(p1,4) + '\n' +
+      'p0                    = ' + f(p0,4) + '   (p0 + p1 = ' + f(p0+p1,4) + ')\n\n' +
+      'predicted label = ' + (p1 >= 0.5 ? 1 : 0) + '   ' +
+        (Math.abs(d) < 1e-9 ? '(a tie: the logits are equal)' : '(unchanged by T — a positive T cannot flip the sign of z1 - z0)');
+  }
+  [z0El,z1El,TEl].forEach(function(e){ e.addEventListener('input', up); });
+  document.getElementById('ts-shift').addEventListener('click', function(){
+    shift = shift ? 0 : 5;
+    this.textContent = shift ? 'Remove the +5 logit shift' : 'Add +5 to both logits';
+    up();
+  });
+  up();
+})();
+</script>
+</body>
+</html>

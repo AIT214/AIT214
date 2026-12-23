@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Topic 7 Exercises — Language Modeling, Embeddings and Retrieval-Augmented Generation</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+       margin: 0; background: #F7F9FC; color: #1A1A1A; line-height: 1.6; }
+.container { max-width: 980px; margin: 24px auto 48px; background: white;
+             padding: 32px 48px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-radius: 8px; }
+.brand { color: #888; font-size: 0.85em; letter-spacing: 0.05em; text-transform: uppercase; }
+h1 { color: #1F4E79; font-size: 1.9em; border-bottom: 3px solid #1F4E79;
+     padding-bottom: 10px; margin: 6px 0 8px; }
+.subtitle { color: #555; font-style: italic; margin-bottom: 24px; }
+h2 { color: #1F4E79; font-size: 1.35em; margin-top: 40px;
+     border-bottom: 1px solid #D0D8E0; padding-bottom: 4px; }
+h3 { color: #333; font-size: 1.12em; margin-top: 24px; }
+h4 { color: #555; font-size: 1.0em; margin-top: 18px; }
+p { margin: 12px 0; } ul, ol { margin: 12px 0; padding-left: 26px; } li { margin: 6px 0; }
+code { font-family: "SF Mono", Consolas, Monaco, monospace; background: #F2F4F7;
+       padding: 2px 6px; border-radius: 3px; font-size: 0.92em; }
+pre { background: #F2F4F7; padding: 14px 18px; border-radius: 6px; overflow-x: auto;
+      border-left: 4px solid #1F4E79;
+      font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em; }
+.callout { background: #EAF1F8; border-left: 4px solid #1F4E79;
+           padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+.callout strong { color: #1F4E79; }
+.warn { background: #FFF8E1; border-left: 4px solid #F9A825; padding: 12px 16px;
+        margin: 14px 0; border-radius: 4px; font-size: 0.93em; }
+.demo { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+        padding: 22px; margin: 22px 0; }
+.demo h3 { margin-top: 0; color: #1F4E79; }
+.controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; font-size: 0.88em; }
+.control label { color: #555; }
+.control input[type="range"] { width: 180px; }
+.control input[type="number"] { width: 80px; padding: 4px 8px;
+            border: 1px solid #CFD7DF; border-radius: 4px; font-family: inherit; }
+.control select { padding: 5px 8px; border: 1px solid #CFD7DF; border-radius: 4px;
+                  font-family: inherit; }
+.readout { background: white; border: 1px solid #E0E5EB; padding: 10px 14px;
+           border-radius: 6px; font-family: "SF Mono", Consolas, monospace;
+           font-size: 0.88em; min-width: 220px; }
+button { background: #1F4E79; color: white; border: 0; padding: 8px 16px;
+         border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.93em; }
+button:hover { background: #2D5C8C; }
+button.secondary { background: #E0E5EB; color: #1A1A1A; }
+button.secondary:hover { background: #CFD7DF; }
+canvas { background: white; border: 1px solid #E0E5EB; border-radius: 4px; display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+      background: #F2F4F7; padding: 4px 8px; border-radius: 4px; }
+.eq-block { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+            background: #F2F4F7; padding: 14px 18px; border-radius: 6px;
+            text-align: center; margin: 14px 0; display: block; }
+.nav { display: flex; justify-content: space-between; margin-top: 40px;
+       padding-top: 16px; border-top: 1px solid #E0E5EB; font-size: 0.9em; color: #555; }
+.nav a { color: #1F4E79; text-decoration: none; } .nav a:hover { text-decoration: underline; }
+.toc { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+       padding: 16px 22px; margin-bottom: 28px; font-size: 0.92em; }
+.toc h3 { margin: 0 0 8px; color: #1F4E79; font-size: 1.0em; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; }
+.toc a { color: #1F4E79; text-decoration: none; } .toc a:hover { text-decoration: underline; }
+.tag { display: inline-block; padding: 2px 8px; background: #E0E5EB;
+       border-radius: 12px; font-size: 0.75em; color: #555;
+       text-transform: uppercase; letter-spacing: 0.04em; margin-left: 8px; }
+.tag.interactive { background: #E1F0EA; color: #1B5E20; }
+.tag.code { background: #F2F4F7; color: #555; }
+.tag.math { background: #FCE8EE; color: #6E1414; }
+table.cmp { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 0.92em; }
+table.cmp th, table.cmp td { border: 1px solid #E0E5EB; padding: 8px 12px; text-align: left; }
+table.cmp th { background: #F2F4F7; color: #1F4E79; }
+.archetype { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+.arc-card { border: 1px solid #D0D8E0; border-radius: 8px; padding: 14px;
+            background: white; font-size: 0.9em; }
+.arc-card .name { color: #1F4E79; font-weight: 600; }
+.arc-card .role { color: #555; margin-top: 6px; }
+/* --- appended: exercise-specific rules --- */
+.exercise { border: 1px solid #E0E5EB; border-left: 4px solid #1F4E79; border-radius: 8px;
+            padding: 18px 22px; margin: 22px 0; background: white; }
+.exercise h3 { margin-top: 0; color: #1F4E79; }
+.qtype { font-size: 0.76em; text-transform: uppercase; letter-spacing: 0.06em;
+         color: #888; margin-bottom: 4px; }
+.stem { margin: 10px 0; }
+.given { background: #F2F4F7; border-radius: 6px; padding: 10px 14px; margin: 10px 0;
+         font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.88em; }
+details { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 6px;
+          padding: 10px 16px; margin: 14px 0 2px; }
+details summary { cursor: pointer; color: #1F4E79; font-weight: 600; font-size: 0.93em;
+                  list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "▸ "; }
+details[open] summary::before { content: "▾ "; }
+details[open] summary { margin-bottom: 10px; border-bottom: 1px solid #E0E5EB; padding-bottom: 6px; }
+.checkbox { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+            padding: 14px 18px; margin: 14px 0; }
+.checkbox .lbl { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.05em;
+                 color: #888; margin-bottom: 8px; }
+.checkbox input[type="text"] { padding: 5px 9px; border: 1px solid #CFD7DF; border-radius: 4px;
+                               font-family: "SF Mono", Consolas, monospace; font-size: 0.88em; }
+.checkbox input[type="number"] { width: 92px; padding: 5px 9px; border: 1px solid #CFD7DF;
+                                 border-radius: 4px; font-family: inherit; }
+.diff { display: inline-block; font-size: 0.72em; padding: 2px 8px; border-radius: 12px;
+        margin-left: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.diff.d1 { background: #E8F5E9; color: #1B5E20; }
+.diff.d2 { background: #FFF8E1; color: #8A6100; }
+.diff.d3 { background: #FDECEA; color: #6E1414; }
+</style>
+</head>
+<body>
+<div class="container" id="top">
+
+<div class="brand">Exercises</div>
+<h1>Topic 7 — Language Modeling, Embeddings and Retrieval-Augmented Generation</h1>
+<p class="subtitle">Fourteen problems: perplexity and cosine similarity computed on paper, chunk boundaries traced by hand, three short functions to write, and four questions whose answer is an argument rather than a number.</p>
+
+<div class="callout">
+  <strong>How to use these.</strong> Do the arithmetic before you open a solution — every by-hand problem here is small enough to finish on one line of paper, and the numbers were chosen so the answers come out clean. Where an exercise has a calculator attached, <em>write down your prediction first</em>, then type your numbers in and see whether the machine agrees. An exercise you check before you attempt teaches you nothing. Difficulty rises from Exercise 1 to Exercise 14.
+</div>
+
+<div class="toc">
+  <h3>The exercises</h3>
+  <ol>
+    <li><a href="#e1">Perplexity of a three-token sequence</a></li>
+    <li><a href="#e2">Loss, perplexity, bits per character</a></li>
+    <li><a href="#e3">One surprising token</a></li>
+    <li><a href="#e4">Cosine versus Euclidean, 3-D</a></li>
+    <li><a href="#e5">Normalisation and the L2 identity</a></li>
+    <li><a href="#e6">What an inner product ranks</a></li>
+    <li><a href="#e7">Chunk boundaries and a split answer</a></li>
+    <li><a href="#e8">Choosing k from a rank table</a></li>
+    <li><a href="#e9">Write <code>chunk_tokens</code></a></li>
+    <li><a href="#e10">Write <code>normalise</code> and <code>cosine</code></a></li>
+    <li><a href="#e11">Write <code>top_k</code></a></li>
+    <li><a href="#e12">The overlapping corpora</a></li>
+    <li><a href="#e13">Diagnose a wrong answer</a></li>
+    <li><a href="#e14">Recall fell off a cliff</a></li>
+  </ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<div class="exercise" id="e1">
+  <div class="qtype">By hand · perplexity <span class="diff d1">warm-up</span></div>
+  <h3>Exercise 1 — Perplexity of a three-token sequence</h3>
+  <div class="stem">A language model reads the sequence <code>rain is likely</code> and reports the following probabilities for the tokens that actually occurred.</div>
+  <div class="given">P(rain)              = 1/4<br>P(is | rain)         = 1/2<br>P(likely | rain is)  = 1/8</div>
+  <div class="stem">Compute, without a calculator: (a) the surprisal of each token in bits; (b) the joint probability of the sequence; (c) the perplexity. Then state in one sentence what the perplexity number means.</div>
+  <div class="checkbox">
+    <div class="lbl">check your arithmetic — enter probabilities, comma separated</div>
+    <input type="text" id="c1-in" value="0.25, 0.5, 0.125" size="34">
+    <button id="c1-go">Compute</button>
+    <pre id="c1-out" style="margin-top:10px"></pre>
+  </div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="exercise" id="e2">
+  <div class="qtype">By hand · loss, perplexity, bits per character <span class="diff d1">warm-up</span></div>
+  <h3>Exercise 2 — Loss, perplexity, bits per character</h3>
+  <div class="stem">
+    <ol>
+      <li>Your evaluation loop prints <code>eval_loss = 2.3026</code>. What is the perplexity?</li>
+      <li>A colleague reports a perplexity of 45 and no loss. What loss value produced it?</li>
+      <li>A second model scores a total of 30 bits of surprisal on a 12-token, 60-character passage. Give its per-token perplexity and its bits per character.</li>
+      <li>The two models use different tokenizers. Which of the two numbers in part 3 can be compared across them, and why?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="exercise" id="e3">
+  <div class="qtype">By hand · sensitivity <span class="diff d1">warm-up</span></div>
+  <h3>Exercise 3 — One surprising token</h3>
+  <div class="stem">Take Exercise 1 again, but the model now assigns P(likely | rain is) = 1/1024 instead of 1/8. The first two probabilities are unchanged.</div>
+  <div class="stem">(a) Recompute the perplexity. (b) The third token's probability fell by a factor of 128. By what factor did the perplexity rise? (c) What happens to the perplexity of a corpus if the model assigns probability exactly 0 to a single token that actually occurred, and what does that imply about any model you intend to evaluate this way?</div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="exercise" id="e4">
+  <div class="qtype">By hand · cosine and Euclidean <span class="diff d2">core</span></div>
+  <h3>Exercise 4 — Cosine versus Euclidean in three dimensions</h3>
+  <div class="stem">A query embedding and two candidate chunk embeddings, none of them normalised:</div>
+  <div class="given">q = (1, 2, 2)<br>a = (2, 4, 4)<br>b = (2, 2, 1)</div>
+  <div class="stem">Compute ‖q‖, ‖a‖, ‖b‖, then cos(q, a), cos(q, b), ‖q − a‖ and ‖q − b‖. Which candidate does cosine rank first? Which does Euclidean distance rank first? Explain the disagreement in one sentence.</div>
+  <div class="checkbox">
+    <div class="lbl">check your arithmetic — comma-separated coordinates</div>
+    q <input type="text" id="c4-q" value="1,2,2" size="14">
+    a <input type="text" id="c4-a" value="2,4,4" size="14">
+    b <input type="text" id="c4-b" value="2,2,1" size="14">
+    <button id="c4-go">Compute</button>
+    <pre id="c4-out" style="margin-top:10px"></pre>
+  </div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="exercise" id="e5">
+  <div class="qtype">By hand · normalisation <span class="diff d2">core</span></div>
+  <h3>Exercise 5 — Normalisation and the L2 identity</h3>
+  <div class="stem">Work in two dimensions. Let a = (3, 4), b = (6, 8), c = (0, 5).</div>
+  <div class="stem">
+    <ol>
+      <li>Normalise all three to unit length.</li>
+      <li>Compute the inner product of the normalised â with b̂, and of â with ĉ. Compare each with the cosine similarity of the original un-normalised pair.</li>
+      <li>Verify the identity ‖â − ĉ‖² = 2 − 2·cos(a, c) numerically.</li>
+      <li>State what that identity buys you when your vector index only supports L2 distance but your semantics are cosine.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="exercise" id="e6">
+  <div class="qtype">By hand + explain · the un-normalised trap <span class="diff d2">core</span></div>
+  <h3>Exercise 6 — What an inner product actually ranks</h3>
+  <div class="stem">A retrieval service computes <code>score = numpy.dot(q, chunk_vec)</code> and the variable is called <code>cosine_similarity</code>. Nothing is normalised anywhere. With</div>
+  <div class="given">q = (1, 0)<br>u = (0.9, 0.1)      # a short chunk, almost the same direction as q<br>v = (3, 3)          # a long chunk, 45° away from q</div>
+  <div class="stem">(a) Compute the two scores this service produces, and the two true cosine similarities. (b) Which chunk does the service return first, and which one should it return? (c) Write the general expression for what ranking by inner product actually sorts on, and say in one sentence why this bug is hard to notice in production.</div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="exercise" id="e7">
+  <div class="qtype">By hand · chunk boundaries <span class="diff d2">core</span></div>
+  <h3>Exercise 7 — Chunk boundaries and a split answer</h3>
+  <div class="stem">A document is <strong>N = 1000</strong> tokens. Chunking uses fixed windows: the first chunk starts at token 0, each subsequent chunk starts one stride later, and the last chunk is clipped at the end of the document.</div>
+  <div class="stem">
+    <ol>
+      <li>With size <strong>S = 400</strong> and overlap <strong>V = 80</strong>: list every chunk as a half-open token interval, and check your count against 1 + ⌈(N − S)/(S − V)⌉.</li>
+      <li>The sentence that answers the question occupies tokens 700–740. Which chunk or chunks contain it whole?</li>
+      <li>Now set <strong>V = 0</strong> and put the answer at tokens 380–420 instead. What happens, and what will the retrieval log show?</li>
+      <li>Keeping S = 400 and the answer at 380–420, what is the <em>smallest</em> overlap that puts the whole answer inside a single chunk? Show the reasoning, not just the number.</li>
+    </ol>
+  </div>
+  <div class="checkbox">
+    <div class="lbl">check your intervals</div>
+    N <input type="number" id="c7-n" value="1000">
+    S <input type="number" id="c7-s" value="400">
+    V <input type="number" id="c7-v" value="80">
+    answer from <input type="number" id="c7-a" value="700">
+    to <input type="number" id="c7-b" value="740">
+    <button id="c7-go">Chunk it</button>
+    <pre id="c7-out" style="margin-top:10px"></pre>
+  </div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="exercise" id="e8">
+  <div class="qtype">By hand · retrieval metrics <span class="diff d2">core</span></div>
+  <h3>Exercise 8 — Choosing k from a rank table</h3>
+  <div class="stem">One question has been run against the index. Two chunks in the collection are relevant; the retriever returned these ten:</div>
+  <div class="given">rank :  1    2    3    4*   5    6    7*   8    9   10<br>score: .61  .58  .55  .54  .49  .47  .44  .41  .38  .35<br>       (* marks a relevant chunk; rank 4 is the one that states the answer)</div>
+  <div class="stem">Compute recall@k, precision@k and the reciprocal rank for k = 3, k = 5 and k = 10. Then say which k you would ship, and what you would need before you could defend that choice.</div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="exercise" id="e9">
+  <div class="qtype">Code · chunking <span class="diff d2">core</span></div>
+  <h3>Exercise 9 — Write <code>chunk_tokens</code></h3>
+  <div class="stem">Write a function that splits a list of tokens into overlapping windows. It must stop as soon as a window reaches the end of the list (no trailing fragment beyond the end), clip the final window, and reject an overlap that is not smaller than the size.</div>
+  <div class="given">chunk_tokens(list(range(10)), size=4, overlap=1)<br><br>expected output:<br>[[0, 1, 2, 3], [3, 4, 5, 6], [6, 7, 8, 9]]<br><br>chunk_tokens(list(range(10)), size=4, overlap=0)<br>[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]]<br><br>chunk_tokens(list(range(3)), size=4, overlap=1)<br>[[0, 1, 2]]</div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="exercise" id="e10">
+  <div class="qtype">Code · vectors <span class="diff d2">core</span></div>
+  <h3>Exercise 10 — Write <code>normalise</code> and <code>cosine</code></h3>
+  <div class="stem">Write both functions in plain Python (no NumPy), with no shared state. <code>normalise</code> must handle a zero vector without raising. <code>cosine</code> must raise if the two vectors have different lengths — this is the dimension guard from the notes, in eight characters.</div>
+  <div class="given">normalise([3, 4])              -> [0.6, 0.8]<br>normalise([0, 0])              -> [0.0, 0.0]<br>cosine([1, 2, 2], [2, 4, 4])   -> 1.0<br>cosine([1, 2, 2], [2, 2, 1])   -> 0.8888888888888888<br>cosine([1, 2], [1, 2, 3])      -> ValueError</div>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="exercise" id="e11">
+  <div class="qtype">Code · retrieval <span class="diff d3">stretch</span></div>
+  <h3>Exercise 11 — Write <code>top_k</code></h3>
+  <div class="stem">Using your <code>cosine</code> from Exercise 10, write a function that scores a query against a list of stored vectors and returns the best <em>k</em> as <code>(index, score)</code> pairs, highest score first, with ties broken by the lower index so the output is deterministic. Add an optional similarity floor that drops weak hits even if that returns fewer than <em>k</em> results.</div>
+  <div class="given">store = [[1.0, 0.0], [0.6, 0.8], [0.8, 0.6], [0.0, 1.0]]<br>query = [1.0, 0.0]<br><br>top_k(query, store, k=2)              -> [(0, 1.0), (2, 0.8)]<br>top_k(query, store, k=4)              -> [(0, 1.0), (2, 0.8), (1, 0.6), (3, 0.0)]<br>top_k(query, store, k=4, floor=0.5)   -> [(0, 1.0), (2, 0.8), (1, 0.6)]</div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="exercise" id="e12">
+  <div class="qtype">Explain why · experimental design <span class="diff d3">stretch</span></div>
+  <h3>Exercise 12 — The overlapping corpora</h3>
+  <div class="stem">A team fine-tunes a causal language model on their document collection, then builds a retriever over <em>the same</em> collection. They run 20 questions with and without retrieval. The generator answers 16 of the 20 correctly from memory alone; retrieval returns the correct chunk for 18 of the 20 (it fails on questions 7 and 14, both of which happen to be among the memorised 16).</div>
+  <div class="stem">
+    <ol>
+      <li>Compute accuracy without retrieval, accuracy with retrieval, and the measured gain.</li>
+      <li>Compute the same three numbers for a team whose fine-tuning corpus was disjoint from the collection, so that nothing is memorised, with the same retrieval behaviour.</li>
+      <li>Explain what goes wrong when the two corpora overlap: what is the reported number actually measuring, why is the error nearly undetectable, and what would you have to do to the experiment to make the comparison mean what the team thinks it means?</li>
+    </ol>
+  </div>
+  <div class="checkbox">
+    <div class="lbl">check your arithmetic</div>
+    questions <input type="number" id="c12-n" value="20">
+    memorised <input type="number" id="c12-m" value="16">
+    retrieval fails on (ranks, comma separated) <input type="text" id="c12-f" value="7,14" size="12">
+    <button id="c12-go">Compute</button>
+    <pre id="c12-out" style="margin-top:10px"></pre>
+  </div>
+</div>
+
+<!-- ============ 13 ============ -->
+<div class="exercise" id="e13">
+  <div class="qtype">Explain why · diagnosis <span class="diff d3">stretch</span></div>
+  <h3>Exercise 13 — Diagnose a wrong answer</h3>
+  <div class="stem">A user asks "what is the retention period for archived tickets?" and the assistant answers "Archived tickets are retained for 30 days." The correct answer, stated in one document in the collection, is ninety days. The log row for this query reads:</div>
+  <div class="given">question      : what is the retention period for archived tickets?<br>k             : 5<br>retrieved_ids : {4187, 1102, 4188, 903, 2255}<br>scores        : {0.71, 0.63, 0.61, 0.55, 0.52}<br>context_text  : "...Archived tickets remain searchable for ninety days after the final invoice is issued..."  (chunk 4187)<br>answer        : "Archived tickets are retained for 30 days."<br>cited_ids     : {4187}<br>refused       : false</div>
+  <div class="stem">(a) Which of the three failure modes is this, and how do you know from the log alone? (b) Name two changes you would try, in order. (c) Describe exactly what the log row would have looked like for each of the other two failure modes, so that a colleague could triage the next one without you.</div>
+</div>
+
+<!-- ============ 14 ============ -->
+<div class="exercise" id="e14">
+  <div class="qtype">Explain why · operations <span class="diff d3">stretch</span></div>
+  <h3>Exercise 14 — Recall fell off a cliff</h3>
+  <div class="stem">A retrieval service has been running for two months with recall@5 measured at 0.88 on a labelled question set. After a routine deploy, recall@5 on the same question set is 0.31. No exception was raised anywhere; latency is unchanged; the collection was not edited; every query returns five results with scores between 0.2 and 0.4 where they used to run between 0.5 and 0.8.</div>
+  <div class="stem">List the causes consistent with that evidence, say which single field in the log would identify the culprit fastest, and explain why every one of these failures is silent rather than loud.</div>
+</div>
+
+<div class="callout">
+  <strong>If you want one more.</strong> Take the last wrong answer your own assistant produced and write the three-row table from Exercise 13 for it: what the log said, which failure it was, and what you changed. If you cannot fill in the first column, the log is the thing to fix before anything else.
+</div>
+
+<div class="nav">
+  <a href="Lecture_Notes_Topic_7_Language_Modeling_Embeddings_and_RAG.html">← Lecture notes</a>
+  <a href="#top">↑ Back to the top</a>
+</div>
+
+</div>
+
+<script>
+function fmt(x,n){ return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n); }
+function nums(s){
+  const out=[];
+  String(s).split(/[,\s]+/).forEach(function(t){
+    if(t===''){ return; }
+    const v=parseFloat(t);
+    if(isFinite(v)) out.push(v);
+  });
+  return out;
+}
+
+/* ---- checker 1 · perplexity ---- */
+(function(){
+  const inp=document.getElementById('c1-in'), out=document.getElementById('c1-out');
+  function go(){
+    const ps=nums(inp.value).filter(function(p){ return p>0 && p<=1; });
+    if(!ps.length){ out.textContent='Enter probabilities in (0, 1], comma separated.'; return; }
+    const bits=ps.map(function(p){ return -Math.log(p)/Math.LN2; });
+    const sum=bits.reduce(function(a,b){ return a+b; },0);
+    const mean=sum/ps.length;
+    let lines='token :  P        -log2 P\n';
+    ps.forEach(function(p,i){
+      lines += '  '+(i+1)+'   : '+fmt(p,6)+'  '+fmt(bits[i],4)+'\n';
+    });
+    let joint=1; ps.forEach(function(p){ joint*=p; });
+    out.textContent = lines+
+      '\nN                = '+ps.length+
+      '\njoint P          = '+joint.toExponential(4)+
+      '\nsum of surprisal = '+fmt(sum,4)+' bits'+
+      '\nmean surprisal   = '+fmt(mean,4)+' bits/token'+
+      '\nmean loss L      = '+fmt(mean*Math.LN2,4)+' nats/token'+
+      '\nPERPLEXITY       = 2^'+fmt(mean,4)+' = '+fmt(Math.pow(2,mean),4)+
+      '\n                 = exp('+fmt(mean*Math.LN2,4)+') = '+fmt(Math.exp(mean*Math.LN2),4);
+  }
+  document.getElementById('c1-go').addEventListener('click', go);
+  inp.addEventListener('input', go);
+  go();
+})();
+
+/* ---- checker 4 · cosine vs euclidean ---- */
+(function(){
+  const qs=document.getElementById('c4-q'), as=document.getElementById('c4-a'), bs=document.getElementById('c4-b');
+  const out=document.getElementById('c4-out');
+  function len(v){ let s=0; v.forEach(function(x){ s+=x*x; }); return Math.sqrt(s); }
+  function dot(u,v){ let s=0; for(let i=0;i<u.length;i++) s+=u[i]*v[i]; return s; }
+  function dist(u,v){ let s=0; for(let i=0;i<u.length;i++) s+=(u[i]-v[i])*(u[i]-v[i]); return Math.sqrt(s); }
+  function go(){
+    const q=nums(qs.value), a=nums(as.value), b=nums(bs.value);
+    if(q.length!==a.length || q.length!==b.length || !q.length){
+      out.textContent='Dimension mismatch: '+q.length+', '+a.length+', '+b.length+
+        '\nThis is the guard from Exercise 10 — three vectors of different lengths\n'+
+        'have no cosine similarity, and a function that returns one anyway is broken.';
+      return;
+    }
+    const ca=dot(q,a)/(len(q)*len(a)), cb=dot(q,b)/(len(q)*len(b));
+    const da=dist(q,a), db=dist(q,b);
+    const cosWin = ca>cb ? 'a' : (cb>ca ? 'b' : 'tie');
+    const eucWin = da<db ? 'a' : (db<da ? 'b' : 'tie');
+    out.textContent =
+      '||q|| = '+fmt(len(q),4)+'   ||a|| = '+fmt(len(a),4)+'   ||b|| = '+fmt(len(b),4)+'\n\n'+
+      'q . a = '+fmt(dot(q,a),4)+'      cos(q,a) = '+fmt(ca,4)+'      ||q-a|| = '+fmt(da,4)+'\n'+
+      'q . b = '+fmt(dot(q,b),4)+'      cos(q,b) = '+fmt(cb,4)+'      ||q-b|| = '+fmt(db,4)+'\n\n'+
+      'cosine ranks    : '+cosWin+' first\n'+
+      'euclidean ranks : '+eucWin+' first\n'+
+      (cosWin===eucWin ? 'the two metrics agree here.'
+                       : '>>> the two metrics DISAGREE. Direction and magnitude are\n'+
+                         '    telling you different things about the same pair.');
+  }
+  document.getElementById('c4-go').addEventListener('click', go);
+  [qs,as,bs].forEach(function(el){ el.addEventListener('input', go); });
+  go();
+})();
+
+/* ---- checker 7 · chunk boundaries ---- */
+(function(){
+  const N=document.getElementById('c7-n'), S=document.getElementById('c7-s'), V=document.getElementById('c7-v');
+  const A=document.getElementById('c7-a'), B=document.getElementById('c7-b');
+  const out=document.getElementById('c7-out');
+  function chunks(n,size,ov){
+    const stride=size-ov, res=[];
+    if(stride<=0) return null;
+    for(let s=0; s<n; s+=stride){
+      res.push([s, Math.min(n, s+size)]);
+      if(s+size>=n) break;
+    }
+    return res;
+  }
+  function go(){
+    const n=+N.value, size=+S.value, ov=+V.value, aS=+A.value, aE=+B.value;
+    if(!(n>0 && size>0)){ out.textContent='N and S must be positive.'; return; }
+    const cs=chunks(n,size,ov);
+    if(!cs){ out.textContent='overlap must be smaller than size, or the stride is not positive\n'+
+      'and the chunker never terminates.'; return; }
+    let lines='stride = S - V = '+(size-ov)+'\n';
+    let holder=[], cutter=[];
+    cs.forEach(function(c,i){
+      const whole=(c[0]<=aS && c[1]>aE);
+      const cut=!whole && (c[1]>aS && c[0]<=aE);
+      if(whole) holder.push(i+1);
+      if(cut) cutter.push(i+1);
+      lines += 'chunk '+(i+1)+' = ['+c[0]+', '+c[1]+')'+(whole?'   <- contains the answer whole':(cut?'   <- cuts the answer':''))+'\n';
+    });
+    const formula = n>size ? (1+Math.ceil((n-size)/(size-ov))) : 1;
+    lines += '\nchunks counted   = '+cs.length+'\nchunks by formula= '+formula+'\n';
+    lines += 'answer span      = ['+aS+', '+aE+']  ('+(aE-aS+1)+' tokens)\n';
+    if(holder.length) lines += 'ANSWER INTACT in chunk '+holder.join(', ');
+    else{
+      lines += 'ANSWER SPLIT across chunk '+cutter.join(' and ')+' — no chunk contains it.\n';
+      let best=-1;
+      for(let v=0; v<size; v++){
+        const t=chunks(n,size,v);
+        if(t && t.some(function(c){ return c[0]<=aS && c[1]>aE; })){ best=v; break; }
+      }
+      lines += (best>=0 ? 'smallest overlap that saves it, at this size = '+best
+                        : 'no overlap saves it at this size; the answer is longer than the chunk.');
+    }
+    out.textContent=lines;
+  }
+  [N,S,V,A,B].forEach(function(el){ el.addEventListener('input', go); });
+  document.getElementById('c7-go').addEventListener('click', go);
+  go();
+})();
+
+/* ---- checker 12 · with/without retrieval ---- */
+(function(){
+  const NQ=document.getElementById('c12-n'), M=document.getElementById('c12-m'), F=document.getElementById('c12-f');
+  const out=document.getElementById('c12-out');
+  function go(){
+    const n=Math.max(1, +NQ.value|0);
+    const m=Math.min(n, Math.max(0, +M.value|0));
+    const fails=nums(F.value).map(function(x){ return Math.round(x); })
+                             .filter(function(x){ return x>=1 && x<=n; });
+    let memOnly=0, retOnly=0, both=0, neither=0;
+    let rows='q  : memorised  retrieved  correct-without  correct-with\n';
+    for(let i=1;i<=n;i++){
+      const mem=i<=m, ret=fails.indexOf(i)<0;
+      if(mem&&ret) both++; else if(mem) memOnly++; else if(ret) retOnly++; else neither++;
+      if(n<=24){
+        rows += (i<10?' ':'')+i+' :     '+(mem?'y':'n')+'          '+(ret?'y':'n')+
+                '            '+(mem?'y':'n')+'               '+((mem||ret)?'y':'n')+'\n';
+      }
+    }
+    const without=m/n;
+    const withR=(both+memOnly+retOnly)/n;
+    out.textContent = rows+'\n'+
+      'accuracy WITHOUT retrieval = '+m+'/'+n+' = '+fmt(without,3)+'\n'+
+      'accuracy WITH retrieval    = '+(both+memOnly+retOnly)+'/'+n+' = '+fmt(withR,3)+'\n'+
+      'measured gain              = '+fmt(withR-without,3)+'\n'+
+      'questions where retrieval added nothing (already memorised) = '+both+'\n\n'+
+      (m===0
+        ? 'Nothing memorised: the without-condition is a real control and the gain\n'+
+          'is a measurement of the retriever.'
+        : 'With '+m+' of '+n+' answers already in the weights, the without-condition is not\n'+
+          'a control. Set memorised to 0 to see what this same retriever is worth\n'+
+          'when the two corpora are disjoint.');
+  }
+  [NQ,M,F].forEach(function(el){ el.addEventListener('input', go); });
+  document.getElementById('c12-go').addEventListener('click', go);
+  go();
+})();
+</script>
+</body>
+</html>

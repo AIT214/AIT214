@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Topic 6 Exercises — Part-of-Speech Tagging</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+       margin: 0; background: #F7F9FC; color: #1A1A1A; line-height: 1.6; }
+.container { max-width: 980px; margin: 24px auto 48px; background: white;
+             padding: 32px 48px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-radius: 8px; }
+.brand { color: #888; font-size: 0.85em; letter-spacing: 0.05em; text-transform: uppercase; }
+h1 { color: #1F4E79; font-size: 1.9em; border-bottom: 3px solid #1F4E79;
+     padding-bottom: 10px; margin: 6px 0 8px; }
+.subtitle { color: #555; font-style: italic; margin-bottom: 24px; }
+h2 { color: #1F4E79; font-size: 1.35em; margin-top: 40px;
+     border-bottom: 1px solid #D0D8E0; padding-bottom: 4px; }
+h3 { color: #333; font-size: 1.12em; margin-top: 24px; }
+h4 { color: #555; font-size: 1.0em; margin-top: 18px; }
+p { margin: 12px 0; } ul, ol { margin: 12px 0; padding-left: 26px; } li { margin: 6px 0; }
+code { font-family: "SF Mono", Consolas, Monaco, monospace; background: #F2F4F7;
+       padding: 2px 6px; border-radius: 3px; font-size: 0.92em; }
+pre { background: #F2F4F7; padding: 14px 18px; border-radius: 6px; overflow-x: auto;
+      border-left: 4px solid #1F4E79;
+      font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em; }
+.callout { background: #EAF1F8; border-left: 4px solid #1F4E79;
+           padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+.callout strong { color: #1F4E79; }
+.warn { background: #FFF8E1; border-left: 4px solid #F9A825; padding: 12px 16px;
+        margin: 14px 0; border-radius: 4px; font-size: 0.93em; }
+.demo { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+        padding: 22px; margin: 22px 0; }
+.demo h3 { margin-top: 0; color: #1F4E79; }
+.controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; font-size: 0.88em; }
+.control label { color: #555; }
+.control input[type="range"] { width: 180px; }
+.control input[type="number"] { width: 80px; padding: 4px 8px;
+            border: 1px solid #CFD7DF; border-radius: 4px; font-family: inherit; }
+.control select { padding: 5px 8px; border: 1px solid #CFD7DF; border-radius: 4px;
+                  font-family: inherit; }
+.readout { background: white; border: 1px solid #E0E5EB; padding: 10px 14px;
+           border-radius: 6px; font-family: "SF Mono", Consolas, monospace;
+           font-size: 0.88em; min-width: 220px; }
+button { background: #1F4E79; color: white; border: 0; padding: 8px 16px;
+         border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.93em; }
+button:hover { background: #2D5C8C; }
+button.secondary { background: #E0E5EB; color: #1A1A1A; }
+button.secondary:hover { background: #CFD7DF; }
+canvas { background: white; border: 1px solid #E0E5EB; border-radius: 4px; display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+      background: #F2F4F7; padding: 4px 8px; border-radius: 4px; }
+.eq-block { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic;
+            background: #F2F4F7; padding: 14px 18px; border-radius: 6px;
+            text-align: center; margin: 14px 0; display: block; }
+.nav { display: flex; justify-content: space-between; margin-top: 40px;
+       padding-top: 16px; border-top: 1px solid #E0E5EB; font-size: 0.9em; color: #555; }
+.nav a { color: #1F4E79; text-decoration: none; } .nav a:hover { text-decoration: underline; }
+.toc { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 8px;
+       padding: 16px 22px; margin-bottom: 28px; font-size: 0.92em; }
+.toc h3 { margin: 0 0 8px; color: #1F4E79; font-size: 1.0em; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; }
+.toc a { color: #1F4E79; text-decoration: none; } .toc a:hover { text-decoration: underline; }
+.tag { display: inline-block; padding: 2px 8px; background: #E0E5EB;
+       border-radius: 12px; font-size: 0.75em; color: #555;
+       text-transform: uppercase; letter-spacing: 0.04em; margin-left: 8px; }
+.tag.interactive { background: #E1F0EA; color: #1B5E20; }
+.tag.code { background: #F2F4F7; color: #555; }
+.tag.math { background: #FCE8EE; color: #6E1414; }
+table.cmp { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 0.92em; }
+table.cmp th, table.cmp td { border: 1px solid #E0E5EB; padding: 8px 12px; text-align: left; }
+table.cmp th { background: #F2F4F7; color: #1F4E79; }
+.archetype { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+.arc-card { border: 1px solid #D0D8E0; border-radius: 8px; padding: 14px;
+            background: white; font-size: 0.9em; }
+.arc-card .name { color: #1F4E79; font-weight: 600; }
+.arc-card .role { color: #555; margin-top: 6px; }
+/* --- appended: exercise layout --- */
+.exercise { border: 1px solid #E0E5EB; border-radius: 8px; padding: 18px 24px;
+            margin: 22px 0; background: #fff; }
+.exercise h3 { margin-top: 2px; color: #1F4E79; }
+.qtype { color: #888; font-size: 0.76em; text-transform: uppercase; letter-spacing: 0.05em; }
+.stem { margin: 10px 0; }
+details { background: #FAFBFC; border: 1px solid #E0E5EB; border-radius: 6px;
+          padding: 10px 16px; margin-top: 16px; }
+details[open] { background: #F7FBF9; border-color: #BFD9CB; }
+summary { cursor: pointer; color: #1F4E79; font-weight: 600; font-size: 0.92em; }
+details[open] summary { margin-bottom: 10px; }
+table.mini { border-collapse: collapse; font-size: 0.85em; margin: 10px 0; }
+table.mini th, table.mini td { border: 1px solid #E0E5EB; padding: 4px 9px; text-align: left; }
+table.mini th { background: #F2F4F7; color: #1F4E79; }
+.mono { font-family: "SF Mono", Consolas, monospace; font-size: 0.86em; }
+.ok { color: #1B5E20; font-weight: 600; } .bad { color: #C00000; font-weight: 600; }
+.tiny { font-size: 0.85em; color: #666; }
+.scroll { overflow-x: auto; }
+.tokrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tok { border: 1px solid #E0E5EB; border-radius: 6px; padding: 6px 10px; background: #fff;
+       text-align: center; font-size: 0.85em; min-width: 62px; }
+.tok .w { font-family: "SF Mono", Consolas, monospace; }
+.tok .t { font-size: 0.82em; color: #1F4E79; font-weight: 600; margin-top: 3px; }
+.tok .n { font-size: 0.72em; color: #777; margin-top: 2px; }
+.tok.amb { border-color: #F9A825; background: #FFF8E1; }
+.tok.unk { border-color: #C00000; background: #FBE9E7; }
+.diff { display: inline-block; font-size: 0.72em; padding: 2px 9px; border-radius: 12px;
+        background: #E0E5EB; color: #555; margin-left: 8px; text-transform: uppercase;
+        letter-spacing: 0.04em; }
+.diff.d2 { background: #FFF8E1; color: #8A5A00; }
+.diff.d3 { background: #FBE9E7; color: #6E1414; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="brand">Exercises · ~ 90 min</div>
+<h1>Topic 6 — Part-of-Speech Tagging</h1>
+<p class="subtitle">Fourteen problems in increasing order of difficulty: build a lookup table by hand, score it, compute macro-F1 with a pen, predict what two widgets will do before you run them, write the three functions that matter, and argue for your baseline.</p>
+
+<div class="callout">
+  <strong>How to use this.</strong> Do the arithmetic before you open the solution — every by-hand exercise here takes under ten minutes and the whole point is the friction. Solutions are complete, not sketches, so you can check every intermediate number. The companion notes are <a href="Lecture_Notes_Topic_6_Part_of_Speech_Tagging.html">Lecture_Notes_Topic_6_Part_of_Speech_Tagging.html</a>.
+</div>
+
+<div class="toc">
+  <h3>Exercises</h3>
+  <ol>
+    <li><a href="#e1">Build a lookup table</a></li>
+    <li><a href="#e2">Tag with it, count the errors</a></li>
+    <li><a href="#e3">Add the fallback rules</a></li>
+    <li><a href="#e4">Split accuracy known / unknown</a></li>
+    <li><a href="#e5">The ambiguity ceiling</a></li>
+    <li><a href="#e6">Trace the rule cascade</a></li>
+    <li><a href="#e7">Macro-F1 from a confusion matrix</a></li>
+    <li><a href="#e8">97.2% accuracy, 71.4% macro-F1</a></li>
+    <li><a href="#e9">Predict, then check: the tagger</a></li>
+    <li><a href="#e10">Predict, then check: alignment</a></li>
+    <li><a href="#e11">Code: build_lookup</a></li>
+    <li><a href="#e12">Code: align_labels_with_tokens</a></li>
+    <li><a href="#e13">Code: compute_metrics</a></li>
+    <li><a href="#e14">Defend your baseline</a></li>
+  </ol>
+</div>
+
+<div class="callout">
+  <strong>The reference corpus.</strong> Exercises 1–4 all use this four-sentence tagged corpus. Universal POS tags. 20 tokens.
+  <pre>A1  The/DET dogs/NOUN bark/VERB ./PUNCT
+A2  I/PRON heard/VERB a/DET bark/NOUN ./PUNCT
+A3  They/PRON bark/VERB at/ADP the/DET cars/NOUN ./PUNCT
+A4  The/DET park/NOUN was/AUX quiet/ADJ ./PUNCT</pre>
+  And this fallback cascade, applied in order to any word not in the table:
+  <pre>1. token is entirely non-alphanumeric      -> PUNCT
+2. token contains a digit                  -> NUM
+3. token is capitalised, not sentence-first-> PROPN
+4. token ends in -ly                       -> ADV
+5. token ends in -ing or -ed               -> VERB
+6. token ends in -est                      -> ADJ
+7. token ends in -ous/-ive/-al/-ful        -> ADJ
+8. token ends in -tion/-ment/-ness/-ity    -> NOUN
+9. token ends in -s                        -> NOUN
+10. otherwise                              -> NOUN</pre>
+  Words are lowercased before the table lookup. Ties are broken by tag name in ascending alphabetical order.
+</div>
+
+<!-- ===================== E1 ===================== -->
+<div class="exercise" id="e1">
+  <div class="qtype">By hand · counting</div>
+  <h3>Exercise 1 — Build a lookup table <span class="diff">warm-up</span></h3>
+  <div class="stem">
+    <p>Build the most-frequent-tag lookup table from the four-sentence corpus above. For each word type give the tag counts and the resulting most-frequent tag. Then answer:</p>
+    <ol>
+      <li>How many tokens and how many word types are there?</li>
+      <li>Which word types are ambiguous (more than one tag observed)?</li>
+      <li>What is the ceiling — the best possible accuracy of any context-free tagger — on each ambiguous type, measured on this corpus?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ===================== E2 ===================== -->
+<div class="exercise" id="e2">
+  <div class="qtype">By hand · inference and scoring</div>
+  <h3>Exercise 2 — Tag with it, count the errors <span class="diff">warm-up</span></h3>
+  <div class="stem">
+    <p>Use your table from Exercise 1 to tag this sentence. Gold tags are given.</p>
+    <pre>The/DET   bark/NOUN   was/AUX   quiet/ADJ   ./PUNCT</pre>
+    <p>Report the prediction for each token, the token accuracy, and for every error say which of the three categories it belongs to: <em>ambiguity</em> (the word is in the table and the gold tag is not the most frequent one), <em>rule</em> (unknown word, a suffix rule fired and was wrong), or <em>coverage</em> (unknown word, nothing fired, took the default).</p>
+  </div>
+</div>
+
+<!-- ===================== E3 ===================== -->
+<div class="exercise" id="e3">
+  <div class="qtype">By hand · fallback rules</div>
+  <h3>Exercise 3 — Add the fallback rules <span class="diff">warm-up</span></h3>
+  <div class="stem">
+    <p>Same table, same cascade. Tag this sentence, which contains six word types the corpus has never seen:</p>
+    <pre>A/DET  young/ADJ  dog/NOUN  barked/VERB  loudly/ADV  during/ADP  morning/NOUN  training/NOUN  ./PUNCT</pre>
+    <p>For each token, state whether it was routed to the table or the cascade, which rule number fired, and whether the prediction is right. Then give the token accuracy.</p>
+  </div>
+</div>
+
+<!-- ===================== E4 ===================== -->
+<div class="exercise" id="e4">
+  <div class="qtype">By hand · evaluation</div>
+  <h3>Exercise 4 — Split accuracy known / unknown <span class="diff">warm-up</span></h3>
+  <div class="stem">
+    <p>Using your results from Exercise 3, report three numbers: overall token accuracy, accuracy on tokens the table knew, and accuracy on tokens routed to the cascade. Also give the unknown-token rate. Then explain, in two sentences, why the overall number alone would be a misleading thing to put in a report.</p>
+  </div>
+</div>
+
+<!-- ===================== E5 ===================== -->
+<div class="exercise" id="e5">
+  <div class="qtype">By hand · arithmetic of ambiguity</div>
+  <h3>Exercise 5 — The ambiguity ceiling <span class="diff d2">medium</span></h3>
+  <div class="stem">
+    <p>A training corpus gives these counts for the word <code>that</code>:</p>
+    <pre>that -> {SCONJ: 120, DET: 70, PRON: 55}</pre>
+    <ol>
+      <li>What tag does the lookup emit for <code>that</code>?</li>
+      <li>What is the ceiling for any context-free tagger on this word?</li>
+      <li>The test set contains 245 occurrences of <code>that</code> with the same tag proportions. How many of them does the lookup get wrong?</li>
+      <li>The test set has 10,000 tokens in total. How many percentage points of overall accuracy does this one word type cost you?</li>
+      <li>You are allowed to add exactly one feature to the tagger — the identity of the immediately preceding token. Sketch how that would help, and estimate whether it could plausibly close most of the gap.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ===================== E6 ===================== -->
+<div class="exercise" id="e6">
+  <div class="qtype">By hand · rule tracing</div>
+  <h3>Exercise 6 — Trace the rule cascade <span class="diff d2">medium</span></h3>
+  <div class="stem">
+    <p>Apply the ten-rule cascade, in order, to these eight unknown words. All are mid-sentence (so rule 3 can fire). Give the rule that fires, the prediction, and whether it matches the gold tag. Then give the accuracy, and say which single rule you would delete and why.</p>
+    <pre>Helsinki/PROPN   3.5/NUM   quietly/ADV    during/ADP
+sadness/NOUN     creative/ADJ  reply/NOUN     GPUs/NOUN</pre>
+  </div>
+</div>
+
+<!-- ===================== E7 ===================== -->
+<div class="exercise" id="e7">
+  <div class="qtype">By hand · metrics</div>
+  <h3>Exercise 7 — Macro-F1 from a confusion matrix <span class="diff d2">medium</span></h3>
+  <div class="stem">
+    <p>A tagger is evaluated on a corpus with three tags. Rows are gold, columns are predicted.</p>
+    <table class="mini">
+      <tr><th></th><th>pred NOUN</th><th>pred VERB</th><th>pred ADJ</th></tr>
+      <tr><th>gold NOUN</th><td>80</td><td>15</td><td>5</td></tr>
+      <tr><th>gold VERB</th><td>10</td><td>88</td><td>2</td></tr>
+      <tr><th>gold ADJ</th><td>6</td><td>2</td><td>2</td></tr>
+    </table>
+    <p>Compute, showing your work: total tokens, token accuracy, per-tag precision, recall and F1, and macro-F1. Round to three decimals. Then say in one sentence what the gap between accuracy and macro-F1 is telling you.</p>
+  </div>
+</div>
+
+<!-- ===================== E8 ===================== -->
+<div class="exercise" id="e8">
+  <div class="qtype">Explain why · diagnosis</div>
+  <h3>Exercise 8 — 97.2% accuracy, 71.4% macro-F1 <span class="diff d2">medium</span></h3>
+  <div class="stem">
+    <p>You fine-tune a transformer on an English treebank with the 17 universal tags and get <strong>97.2% token accuracy</strong> and <strong>71.4% macro-F1</strong>. Your lookup baseline gets <strong>91.0% accuracy</strong> and <strong>78.5% macro-F1</strong>.</p>
+    <p>Explain what is most likely going on, what you would look at first to confirm it, and whether you should describe the transformer as better than the baseline. Note that 71.4% is suspiciously close to a round fraction of 17.</p>
+  </div>
+</div>
+
+<!-- ===================== E9 ===================== -->
+<div class="exercise" id="e9">
+  <div class="qtype">Predict, then check · widget</div>
+  <h3>Exercise 9 — Predict, then check: the tagger <span class="diff d2">medium</span></h3>
+  <div class="stem">
+    <p>The widget below is the exact lookup table from Exercise 1 (the four-sentence corpus) plus the ten-rule cascade. <strong>Write your answers down before you touch it.</strong></p>
+    <ol>
+      <li>Predict the tag for <code>bark</code> in <em>"The bark was quiet ."</em> and in <em>"They bark at the cars ."</em>. Will the two differ?</li>
+      <li>Predict the tag for every token of <em>"Quiet dogs heard a loud morning noise ."</em> and the resulting accuracy against the gold tags <code>ADJ NOUN VERB DET ADJ NOUN NOUN PUNCT</code>.</li>
+      <li>Predict what happens to <code>Quiet</code>, and explain why the sentence-initial position matters.</li>
+    </ol>
+    <div class="demo">
+      <h3>Widget · lookup tagger over the four-sentence corpus</h3>
+      <div class="controls" style="align-items:stretch">
+        <div class="control" style="flex:1; min-width:400px">
+          <label for="ex-in">sentence</label>
+          <input type="text" id="ex-in" value="Quiet dogs heard a loud morning noise ."
+                 style="padding:8px 10px; border:1px solid #CFD7DF; border-radius:4px; font-family:inherit; font-size:0.95em;">
+        </div>
+        <button id="ex-go">Tag it</button>
+      </div>
+      <div class="controls">
+        <button class="secondary" data-ex="The bark was quiet .">The bark was quiet .</button>
+        <button class="secondary" data-ex="They bark at the cars .">They bark at the cars .</button>
+        <button class="secondary" data-ex="A young dog barked loudly during morning training .">Exercise 3 sentence</button>
+      </div>
+      <div id="ex-out" class="tokrow"></div>
+      <div class="readout" id="ex-read" style="min-width:100%"></div>
+      <p class="tiny">White = known, unambiguous. Amber = known, ambiguous (the note gives the counts and the ceiling). Red = unknown, handled by the cascade; the note names the rule.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== E10 ===================== -->
+<div class="exercise" id="e10">
+  <div class="qtype">Predict, then check · widget</div>
+  <h3>Exercise 10 — Predict, then check: alignment <span class="diff d3">hard</span></h3>
+  <div class="stem">
+    <p>A tokenizer splits a 7-word sentence into 11 subwords:</p>
+    <pre>words    : The  subword     tokenizer     misaligned          every  label  .
+tags     : DET  NOUN        NOUN          VERB                DET    NOUN   PUNCT
+subwords : The  sub ##word  token ##izer  mis ##align ##ed    every  label  .</pre>
+    <p><strong>Before opening the widget</strong>, work out on paper, for the buggy <code>zip(subwords, tags)</code> strategy:</p>
+    <ol>
+      <li>Which label ends up on each of the 11 subword positions?</li>
+      <li>Reading each word's tag off its <em>first</em> subword, what tag does each of the 7 words receive?</li>
+      <li>What is the resulting word-level accuracy?</li>
+      <li>Would the training loss look abnormal?</li>
+    </ol>
+    <p>Then check with the widget, and also predict the accuracy for the "last subword only" strategy when inference still reads the first subword.</p>
+    <div class="demo">
+      <h3>Widget · subword label alignment</h3>
+      <div class="controls">
+        <div class="control"><label for="ea-mode">alignment strategy</label>
+          <select id="ea-mode">
+            <option value="first">first subword only, rest = −100 (correct)</option>
+            <option value="all">label every subword</option>
+            <option value="zip">zip(subwords, tags) — the bug</option>
+            <option value="last">last subword only, rest = −100</option>
+          </select></div>
+        <div class="readout" id="ea-read" style="min-width:100%"></div>
+      </div>
+      <canvas id="ea-canvas" width="880" height="250"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== E11 ===================== -->
+<div class="exercise" id="e11">
+  <div class="qtype">Code · lookup construction</div>
+  <h3>Exercise 11 — Code: build_lookup <span class="diff d3">hard</span></h3>
+  <div class="stem">
+    <p>Write <code>build_lookup(corpus)</code>. The input is a list of sentences, each a list of <code>(word, tag)</code> pairs. It must lowercase words, count <code>(word, tag)</code> pairs, and return a dict mapping each lowercased word to its most-frequent tag, breaking ties by tag name in ascending alphabetical order. Also return the raw counts so a caller can compute ceilings.</p>
+    <p>Your function must produce exactly this output on the Exercise 1 corpus:</p>
+    <pre>lookup["bark"]  == "VERB"
+counts["bark"]  == {"VERB": 2, "NOUN": 1}
+lookup["the"]   == "DET"
+len(lookup)     == 13
+# and for the tie-breaking test:
+build_lookup([[("saw","NOUN")],[("saw","VERB")]])[0]["saw"] == "NOUN"</pre>
+  </div>
+</div>
+
+<!-- ===================== E12 ===================== -->
+<div class="exercise" id="e12">
+  <div class="qtype">Code · subword alignment</div>
+  <h3>Exercise 12 — Code: align_labels_with_tokens <span class="diff d3">hard</span></h3>
+  <div class="stem">
+    <p>Write <code>align_labels(word_ids, tags, label2id)</code>. It takes the <code>word_ids()</code> list from a fast tokenizer, the list of word-level tags, and the label map, and returns the per-subword label list: the tag id on the first subword of each word, and <code>-100</code> everywhere else (special tokens and continuation subwords).</p>
+    <p>Stated expected output, using the 7-word / 11-subword example from Exercise 10 with <code>[CLS]</code> and <code>[SEP]</code> added:</p>
+<pre>word_ids = [None, 0, 1, 1, 2, 2, 3, 3, 3, 4, 5, 6, None]
+tags     = ["DET","NOUN","NOUN","VERB","DET","NOUN","PUNCT"]
+label2id = {"ADJ":0,"ADP":1,"ADV":2,"AUX":3,"CCONJ":4,"DET":5,"INTJ":6,"NOUN":7,
+            "NUM":8,"PART":9,"PRON":10,"PROPN":11,"PUNCT":12,"SCONJ":13,
+            "SYM":14,"VERB":15,"X":16}
+
+align_labels(word_ids, tags, label2id)
+# -> [-100, 5, 7, -100, 7, -100, 15, -100, -100, 5, 7, 12, -100]</pre>
+    <p>Then write the inverse, <code>read_back(word_ids, pred_ids, id2label)</code>, which turns per-subword predictions into one tag per word.</p>
+  </div>
+</div>
+
+<!-- ===================== E13 ===================== -->
+<div class="exercise" id="e13">
+  <div class="qtype">Code · evaluation</div>
+  <h3>Exercise 13 — Code: compute_metrics <span class="diff d3">hard</span></h3>
+  <div class="stem">
+    <p>Write <code>compute_metrics(logits, labels, id2label)</code> returning token accuracy, macro-F1, and the list of the five largest off-diagonal confusion cells as <code>(gold, predicted, count)</code>. It must ignore every position whose label is <code>-100</code>. Do not use scikit-learn for the confusion matrix — build it yourself so you know what is in it.</p>
+    <p>Stated expected output for this tiny case (3 tags, 2 sequences of length 4):</p>
+<pre>id2label = {0: "NOUN", 1: "VERB", 2: "ADJ"}
+labels = [[-100, 0, 1, -100],
+          [-100, 0, 2, -100]]
+preds  = [[   1, 0, 0,    1],       # positions with label -100 must be ignored
+          [   2, 1, 2,    0]]
+
+# tokens actually scored: (0,0) (1,0) (0,1) (2,2)
+# accuracy = 2/4 = 0.5
+# per-tag F1: NOUN P=1/2 R=1/2 F1=0.5 ; VERB P=0 R=0 F1=0 ; ADJ P=1/1 R=1/1 F1=1.0
+# macro-F1 = (0.5 + 0.0 + 1.0)/3 = 0.5
+# top confusions: [("NOUN","VERB",1), ("VERB","NOUN",1)]</pre>
+  </div>
+</div>
+
+<!-- ===================== E14 ===================== -->
+<div class="exercise" id="e14">
+  <div class="qtype">Explain why · argument</div>
+  <h3>Exercise 14 — Defend your baseline <span class="diff d3">hard</span></h3>
+  <div class="stem">
+    <p>A reviewer of your project report writes: <em>"Comparing a transformer to a dictionary lookup is not a meaningful evaluation. The lookup is not a model. You should compare against something modern."</em></p>
+    <p>Write a response of roughly 250 words. It must (a) state what a baseline is for, (b) give the specific property of the lookup that a stronger baseline would not have, (c) show one concrete error analysis that only the lookup makes possible, and (d) concede the one thing the reviewer is right about.</p>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>If you finished all fourteen.</strong> Do the same three-way error partition (ambiguity / rule / coverage) on your own baseline over a real English treebank from <a href="https://universaldependencies.org/#english-treebanks">universaldependencies.org</a>, then predict — before training — how much your transformer can improve. Write the prediction down. Comparing it with what actually happens is the most informative single thing you can do in this topic.
+</div>
+
+<div class="nav">
+  <a href="Lecture_Notes_Topic_6_Part_of_Speech_Tagging.html">← Lecture notes</a>
+  <span>Topic 6 — Part-of-Speech Tagging</span>
+</div>
+
+</div>
+
+<script>
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function pct(x){ return (100*x).toFixed(1) + '%'; }
+function sumVals(o){ var s=0; for (var k in o) s += o[k]; return s; }
+function mftOf(d){
+  return Object.keys(d).sort(function(a,b){
+    if (d[b] !== d[a]) return d[b] - d[a];
+    return a < b ? -1 : 1;
+  })[0];
+}
+
+/* ---------- Exercise 9 widget: lookup tagger over the 4-sentence corpus ---------- */
+(function(){
+  var CORPUS = [
+    [["The","DET"],["dogs","NOUN"],["bark","VERB"],[".","PUNCT"]],
+    [["I","PRON"],["heard","VERB"],["a","DET"],["bark","NOUN"],[".","PUNCT"]],
+    [["They","PRON"],["bark","VERB"],["at","ADP"],["the","DET"],["cars","NOUN"],[".","PUNCT"]],
+    [["The","DET"],["park","NOUN"],["was","AUX"],["quiet","ADJ"],[".","PUNCT"]]
+  ];
+  var counts = {};
+  CORPUS.forEach(function(s){ s.forEach(function(p){
+    var w = p[0].toLowerCase();
+    if (!counts[w]) counts[w] = {};
+    counts[w][p[1]] = (counts[w][p[1]] || 0) + 1;
+  }); });
+
+  var RULES = [
+    {label:'rule 1: non-alphanumeric → PUNCT', tag:'PUNCT',
+     test:function(w){ return /^[^A-Za-z0-9]+$/.test(w); }},
+    {label:'rule 2: contains a digit → NUM', tag:'NUM',
+     test:function(w){ return /[0-9]/.test(w); }},
+    {label:'rule 3: capitalised, not sentence-first → PROPN', tag:'PROPN',
+     test:function(w, first){ return !first && /^[A-Z]/.test(w); }},
+    {label:'rule 4: ends in -ly → ADV', tag:'ADV',
+     test:function(w){ return /ly$/.test(w.toLowerCase()); }},
+    {label:'rule 5: ends in -ing or -ed → VERB', tag:'VERB',
+     test:function(w){ return /(ing|ed)$/.test(w.toLowerCase()); }},
+    {label:'rule 6: ends in -est → ADJ', tag:'ADJ',
+     test:function(w){ return /est$/.test(w.toLowerCase()); }},
+    {label:'rule 7: ends in -ous/-ive/-al/-ful → ADJ', tag:'ADJ',
+     test:function(w){ return /(ous|ive|al|ful)$/.test(w.toLowerCase()); }},
+    {label:'rule 8: ends in -tion/-ment/-ness/-ity → NOUN', tag:'NOUN',
+     test:function(w){ return /(tion|ment|ness|ity)$/.test(w.toLowerCase()); }},
+    {label:'rule 9: ends in -s → NOUN', tag:'NOUN',
+     test:function(w){ return /s$/.test(w.toLowerCase()); }}
+  ];
+  function cascade(word, isFirst){
+    for (var i=0;i<RULES.length;i++)
+      if (RULES[i].test(word, isFirst)) return {tag:RULES[i].tag, why:RULES[i].label};
+    return {tag:'NOUN', why:'rule 10: default → NOUN'};
+  }
+  function tokenize(s){
+    var raw = s.trim().split(/\s+/).filter(function(x){ return x.length; });
+    var out = [];
+    raw.forEach(function(t){
+      var m = t.match(/^([A-Za-z0-9'.-]*?)([.,;:!?]+)$/);
+      if (m && m[1].length){ out.push(m[1]); out.push(m[2]); } else out.push(t);
+    });
+    return out;
+  }
+
+  var input = document.getElementById('ex-in');
+  var out = document.getElementById('ex-out');
+  var read = document.getElementById('ex-read');
+
+  function render(){
+    var toks = tokenize(input.value);
+    var html = '', known = 0, amb = 0, unk = 0;
+    toks.forEach(function(t, i){
+      var d = counts[t.toLowerCase()];
+      if (d){
+        known++;
+        var best = mftOf(d), tot = sumVals(d);
+        var keys = Object.keys(d).sort(function(a,b){ return d[b]-d[a] || (a<b?-1:1); });
+        var isAmb = keys.length > 1;
+        if (isAmb) amb++;
+        var note = isAmb
+          ? keys.map(function(k){ return k + ' ' + d[k]; }).join('/') + ' → ceiling ' + pct(d[keys[0]]/tot)
+          : 'unambiguous (' + tot + ')';
+        html += '<div class="tok' + (isAmb ? ' amb' : '') + '"><div class="w">' + esc(t) +
+                '</div><div class="t">' + best + '</div><div class="n">' + esc(note) + '</div></div>';
+      } else {
+        unk++;
+        var r = cascade(t, i === 0);
+        html += '<div class="tok unk"><div class="w">' + esc(t) + '</div><div class="t">' +
+                r.tag + '</div><div class="n">' + esc(r.why) + '</div></div>';
+      }
+    });
+    out.innerHTML = html;
+    read.innerHTML = toks.length + ' tokens · ' + known + ' known (' + amb +
+      ' ambiguous) · ' + unk + ' unknown → cascade · unknown rate ' +
+      (toks.length ? pct(unk/toks.length) : '0.0%');
+  }
+  document.getElementById('ex-go').onclick = render;
+  input.addEventListener('input', render);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ex]'), function(b){
+    b.onclick = function(){ input.value = b.dataset.ex; render(); };
+  });
+  render();
+})();
+
+/* ---------- Exercise 10 widget: subword alignment ---------- */
+(function(){
+  var WORDS  = ["The","subword","tokenizer","misaligned","every","label","."];
+  var TAGS   = ["DET","NOUN","NOUN","VERB","DET","NOUN","PUNCT"];
+  var PIECES = [["The"],["sub","##word"],["token","##izer"],
+                ["mis","##align","##ed"],["every"],["label"],["."]];
+  var sub = [], wordId = [], firstOf = [], lastOf = [];
+  PIECES.forEach(function(ps, wi){
+    firstOf[wi] = sub.length;
+    ps.forEach(function(p){ sub.push(p); wordId.push(wi); });
+    lastOf[wi] = sub.length - 1;
+  });
+
+  var sel = document.getElementById('ea-mode');
+  var read = document.getElementById('ea-read');
+  var c = document.getElementById('ea-canvas'), ctx = c.getContext('2d');
+
+  function labelsFor(mode){
+    var L = new Array(sub.length).fill(null);
+    if (mode === 'first')      for (var a=0;a<WORDS.length;a++) L[firstOf[a]] = TAGS[a];
+    else if (mode === 'last')  for (var b=0;b<WORDS.length;b++) L[lastOf[b]]  = TAGS[b];
+    else if (mode === 'all')   for (var i=0;i<sub.length;i++)   L[i] = TAGS[wordId[i]];
+    else if (mode === 'zip')   for (var j=0;j<Math.min(sub.length, TAGS.length);j++) L[j] = TAGS[j];
+    return L;
+  }
+
+  function render(){
+    var mode = sel.value, L = labelsFor(mode);
+    var pred = WORDS.map(function(_, w){ return L[firstOf[w]]; });
+    var right = 0; pred.forEach(function(p, i){ if (p === TAGS[i]) right++; });
+    var supervised = L.filter(function(x){ return x !== null; }).length;
+    var notes = {
+      first:'Correct: one label per word, on the first subword.',
+      all:  'Read-back is right, but long words now dominate the loss and any subword-level accuracy is inflated.',
+      zip:  'The bug: labels slide left from the first multi-subword word onward, and the tail gets no supervision.',
+      last: 'Only consistent if inference also reads the last subword. Here inference reads the first.'
+    };
+    read.innerHTML = '<strong>' + supervised + '</strong> of ' + sub.length +
+      ' subword positions supervised · word-level read-back = <strong>' + right + '/' + WORDS.length +
+      ' = ' + pct(right/WORDS.length) + '</strong><br>' + esc(notes[mode]);
+
+    var W=c.width, H=c.height; ctx.clearRect(0,0,W,H);
+    var x0 = 20, y0 = 30, cw = (W - 40)/sub.length;
+    ctx.fillStyle='#1F4E79'; ctx.font='bold 11px sans-serif';
+    ctx.fillText('subword positions and their assigned labels', x0, 18);
+    for (var i=0;i<sub.length;i++){
+      var isFirst = (firstOf[wordId[i]] === i);
+      ctx.fillStyle = isFirst ? '#EAF1F8' : '#F7F9FC';
+      ctx.strokeStyle = isFirst ? '#1F4E79' : '#CFD7DF';
+      ctx.fillRect(x0 + i*cw + 1, y0, cw - 2, 32);
+      ctx.strokeRect(x0 + i*cw + 1, y0, cw - 2, 32);
+      ctx.fillStyle='#1A1A1A'; ctx.font='10px monospace';
+      ctx.fillText(sub[i], x0 + i*cw + 5, y0 + 20);
+      var lab = L[i];
+      ctx.fillStyle = (lab === null) ? '#F2F4F7' : '#E1F0EA';
+      ctx.strokeStyle = (lab === null) ? '#CFD7DF' : '#1B5E20';
+      ctx.fillRect(x0 + i*cw + 1, y0 + 38, cw - 2, 26);
+      ctx.strokeRect(x0 + i*cw + 1, y0 + 38, cw - 2, 26);
+      ctx.fillStyle = (lab === null) ? '#999' : '#1B5E20';
+      ctx.font='10px monospace';
+      ctx.fillText(lab === null ? '-100' : lab, x0 + i*cw + 5, y0 + 55);
+    }
+    ctx.fillStyle='#1F4E79'; ctx.font='bold 11px sans-serif';
+    ctx.fillText('word-level read-back (tag from the first subword of each word)', x0, y0 + 98);
+    var ww = (W - 40)/WORDS.length;
+    for (var w=0; w<WORDS.length; w++){
+      var ok = (pred[w] === TAGS[w]);
+      ctx.fillStyle='#FFF'; ctx.strokeStyle='#CFD7DF';
+      ctx.fillRect(x0 + w*ww + 2, y0 + 110, ww - 4, 62);
+      ctx.strokeRect(x0 + w*ww + 2, y0 + 110, ww - 4, 62);
+      ctx.fillStyle='#1A1A1A'; ctx.font='10px monospace';
+      ctx.fillText(WORDS[w], x0 + w*ww + 8, y0 + 126);
+      ctx.fillStyle = ok ? '#1B5E20' : '#C00000'; ctx.font='bold 10px monospace';
+      ctx.fillText(pred[w] === null ? '(none)' : pred[w], x0 + w*ww + 8, y0 + 144);
+      ctx.fillStyle='#777'; ctx.font='9px monospace';
+      ctx.fillText('gold ' + TAGS[w], x0 + w*ww + 8, y0 + 160);
+      ctx.fillStyle = ok ? '#1B5E20' : '#C00000';
+      ctx.fillRect(x0 + w*ww + 2, y0 + 168, ww - 4, 4);
+    }
+  }
+  sel.onchange = render;
+  render();
+})();
+</script>
+</body>
+</html>
